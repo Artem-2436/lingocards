@@ -1,4 +1,5 @@
-// Свой хеш-роутер: #/, #/set/:id, #/train/:setId/:mode, #/result/:sessionId, #/stats, #/settings
+// Свой хеш-роутер: #/, #/set/:id, #/train/:setId/:mode, #/result/:sessionId, #/stats, #/settings,
+// #/learn, #/learn/:lessonId, #/tests, #/test-edit/:id, #/test-run/:id, #/test-result/:attemptId, #/cards, #/profile, #/games
 const router = (() => {
   const routes = [
     { name: 'home', pattern: /^\/?$/ },
@@ -6,12 +7,25 @@ const router = (() => {
     { name: 'train', pattern: /^\/train\/([^/]+)\/([^/]+)\/?$/ },
     { name: 'result', pattern: /^\/result\/([^/]+)\/?$/ },
     { name: 'stats', pattern: /^\/stats\/?$/ },
-    { name: 'settings', pattern: /^\/settings\/?$/ }
+    { name: 'settings', pattern: /^\/settings\/?$/ },
+    { name: 'learn', pattern: /^\/learn\/?$/ },
+    { name: 'lesson', pattern: /^\/learn\/([^/]+)\/?$/ },
+    { name: 'tests', pattern: /^\/tests\/?$/ },
+    { name: 'test-edit', pattern: /^\/test-edit(?:\/([^/]+))?\/?$/ },
+    { name: 'test-run', pattern: /^\/test-run\/([^/]+)\/?$/ },
+    { name: 'test-result', pattern: /^\/test-result\/([^/]+)\/?$/ },
+    { name: 'cards', pattern: /^\/cards\/?$/ },
+    { name: 'profile', pattern: /^\/profile\/?$/ },
+    { name: 'games', pattern: /^\/games\/?$/ }
   ];
   const paramNames = {
     set: ['id'],
     train: ['setId', 'mode'],
-    result: ['sessionId']
+    result: ['sessionId'],
+    lesson: ['lessonId'],
+    'test-edit': ['id'],
+    'test-run': ['id'],
+    'test-result': ['attemptId']
   };
   let handler = null;
 
@@ -39,7 +53,7 @@ const router = (() => {
         const params = {};
         const names = paramNames[r.name] || [];
         names.forEach((n, idx) => {
-          try { params[n] = decodeURIComponent(m[idx + 1]); } catch (e) { params[n] = m[idx + 1]; }
+          try { params[n] = decodeURIComponent(m[idx + 1] || ''); } catch (e) { params[n] = m[idx + 1] || ''; }
         });
         return { name: r.name, path, params, query };
       }
@@ -77,6 +91,15 @@ const router = (() => {
     if (name === 'result') return '/result/' + encodeURIComponent(p.sessionId);
     if (name === 'stats') return '/stats';
     if (name === 'settings') return '/settings';
+    if (name === 'learn') return '/learn';
+    if (name === 'lesson') return '/learn/' + encodeURIComponent(p.lessonId || p.id || '');
+    if (name === 'tests') return '/tests';
+    if (name === 'test-edit') return '/test-edit' + (p.id ? '/' + encodeURIComponent(p.id) : '');
+    if (name === 'test-run') return '/test-run/' + encodeURIComponent(p.id);
+    if (name === 'test-result') return '/test-result/' + encodeURIComponent(p.attemptId || p.id || '');
+    if (name === 'cards') return '/cards';
+    if (name === 'profile') return '/profile';
+    if (name === 'games') return '/games';
     return '/';
   }
 

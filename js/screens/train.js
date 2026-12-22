@@ -17,7 +17,8 @@ const screenTrain = {
       dictation: modeDictation,
       mistakes: modeDictation,
       pairs: modePairs,
-      timed: modeTimed
+      timed: modeTimed,
+      review: modeFlashcards
     }[mode];
     if (!modeApi) {
       root.innerHTML = '<div class="empty"><div class="empty-emoji">🧭</div><div class="empty-title">Неизвестный режим</div>' +

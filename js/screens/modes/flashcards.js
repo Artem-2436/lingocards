@@ -7,6 +7,7 @@ const modeFlashcards = {
     let touchX = 0, touchY = 0;
 
     function currentWord() { return words[session.index]; }
+    function curSetId() { return ctx.setId || session.setId; }
 
     function actionsHtml() {
       if (released) {
@@ -22,6 +23,8 @@ const modeFlashcards = {
       if (!w) return;
       ctx.counter(session.index + 1, words.length);
       ctx.progress(session.index / words.length);
+      const mark = extras.getCard(curSetId(), w.term);
+      const box = app.getProgress(curSetId(), w.term).box || 0;
       root.innerHTML =
         '<div class="stack">' +
           '<div class="fc-card' + (flipped ? ' is-flipped' : '') + '" id="fc-card" role="button" tabindex="0" aria-label="Карточка слова. Нажмите, чтобы перевернуть">' +
@@ -29,7 +32,12 @@ const modeFlashcards = {
               '<div class="fc-face fc-front">' +
                 '<span class="fc-term wrap-anywhere">' + app.esc(w.term) + '</span>' +
                 '<button type="button" class="speak-btn" data-speak aria-label="Произнести слово ' + app.esc(w.term) + '">🔊</button>' +
+                '<div class="fc-marks">' +
+                  '<button type="button" class="fc-mark' + (mark.favorite ? ' is-on' : '') + '" data-mark="favorite" aria-pressed="' + (mark.favorite ? 'true' : 'false') + '" aria-label="В избранное" title="В избранное">' + (mark.favorite ? '★' : '☆') + '</button>' +
+                  '<button type="button" class="fc-mark' + (mark.difficult ? ' is-on' : '') + '" data-mark="difficult" aria-pressed="' + (mark.difficult ? 'true' : 'false') + '" aria-label="Сложное слово" title="Сложное слово">🔥</button>' +
+                '</div>' +
                 '<span class="fc-hint">Нажмите на карточку, чтобы увидеть перевод</span>' +
+                '<span class="fc-box">' + (session.mode === 'review' ? '🔁 Повторение по коробкам · ' : '') + 'Коробка ' + box + ' из 5</span>' +
               '</div>' +
               '<div class="fc-face fc-back">' +
                 '<span class="fc-trans wrap-anywhere">' + app.esc(w.translation) + '</span>' +
@@ -69,6 +77,20 @@ const modeFlashcards = {
     }
 
     function onClick(e) {
+      const mk = e.target.closest('[data-mark]');
+      if (mk) {
+        e.stopPropagation();
+        const w = currentWord();
+        if (!w) return;
+        const kind = mk.getAttribute('data-mark');
+        const c = extras.setCard(curSetId(), w.term, kind);
+        const on = kind === 'favorite' ? c.favorite : c.difficult;
+        mk.classList.toggle('is-on', !!on);
+        mk.setAttribute('aria-pressed', on ? 'true' : 'false');
+        mk.textContent = kind === 'favorite' ? (on ? '★' : '☆') : '🔥';
+        app.toast(kind === 'favorite' ? (on ? 'Добавлено в избранное' : 'Убрано из избранного') : (on ? 'Добавлено в сложные' : 'Убрано из сложных'));
+        return;
+      }
       const sp = e.target.closest('[data-speak]');
       if (sp) {
         e.stopPropagation();

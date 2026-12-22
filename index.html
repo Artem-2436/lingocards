@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./assets/css/base.css">
   <link rel="stylesheet" href="./assets/css/layout.css">
   <link rel="stylesheet" href="./assets/css/components.css">
+  <link rel="stylesheet" href="./assets/css/v2.css">
   <script>
     // Ранняя установка темы, чтобы не было вспышки светлого фона
     (function () {
@@ -36,8 +37,10 @@
       </a>
       <nav class="topnav" aria-label="Основное меню">
         <a href="#/" data-nav="home">🗂️ Наборы</a>
-        <a href="#/stats" data-nav="stats">📊 Статистика</a>
-        <a href="#/settings" data-nav="settings">⚙️ Настройки</a>
+        <a href="#/learn" data-nav="learn">🎓 Обучение</a>
+        <a href="#/tests" data-nav="tests">🧩 Тесты</a>
+        <a href="#/cards" data-nav="cards">🃏 Карточки</a>
+        <a href="#/profile" data-nav="profile">👤 Аккаунт</a>
       </nav>
       <div class="topbar-actions">
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">🌙</button>
@@ -53,8 +56,10 @@
 
   <nav class="tabbar" aria-label="Нижнее меню">
     <a href="#/" data-nav="home"><span class="tab-ico" aria-hidden="true">🗂️</span><span>Наборы</span></a>
-    <a href="#/stats" data-nav="stats"><span class="tab-ico" aria-hidden="true">📊</span><span>Статистика</span></a>
-    <a href="#/settings" data-nav="settings"><span class="tab-ico" aria-hidden="true">⚙️</span><span>Настройки</span></a>
+    <a href="#/learn" data-nav="learn"><span class="tab-ico" aria-hidden="true">🎓</span><span>Обучение</span></a>
+    <a href="#/tests" data-nav="tests"><span class="tab-ico" aria-hidden="true">🧩</span><span>Тесты</span></a>
+    <a href="#/cards" data-nav="cards"><span class="tab-ico" aria-hidden="true">🃏</span><span>Карточки</span></a>
+    <a href="#/profile" data-nav="profile"><span class="tab-ico" aria-hidden="true">👤</span><span>Аккаунт</span></a>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -70,6 +75,11 @@
   <script src="./js/import-parse.js"></script>
   <script src="./js/router.js"></script>
   <script src="./js/state.js"></script>
+  <script src="./js/extras.js"></script>
+  <script src="./js/extras-tests.js"></script>
+  <script src="./js/extras-learn.js"></script>
+  <script src="./js/test-types.js"></script>
+  <script src="./js/cloud.js"></script>
   <script src="./js/screens/modes/flashcards.js"></script>
   <script src="./js/screens/modes/choice.js"></script>
   <script src="./js/screens/modes/dictation.js"></script>
@@ -81,6 +91,17 @@
   <script src="./js/screens/result.js"></script>
   <script src="./js/screens/stats.js"></script>
   <script src="./js/screens/settings.js"></script>
+  <script src="./js/screens/learn.js"></script>
+  <script src="./js/screens/cards.js"></script>
+  <script src="./js/screens/tests.js"></script>
+  <script src="./js/screens/test-edit.js"></script>
+  <script src="./js/screens/test-run-view.js"></script>
+  <script src="./js/screens/test-run.js"></script>
+  <script src="./js/screens/profile.js"></script>
+  <script src="./js/screens/games.js"></script>
+  <script src="./js/app-modals.js"></script>
+  <script src="./js/app-modals-import.js"></script>
+  <script src="./js/app-sessions.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

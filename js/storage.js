@@ -239,8 +239,9 @@ const storage = (() => {
     const hasStats = obj.stats && typeof obj.stats === 'object' && Array.isArray(obj.stats.sessions);
     const hasSettings = obj.settings && typeof obj.settings === 'object';
     const hasSessions = Array.isArray(obj.sessions); // история сессий в старом формате
-    if (!hasSets && !hasProgress && !hasStats && !hasSettings && !hasSessions) throw new Error('bad-json');
-    const result = { schemaVersion: SCHEMA, sets: null, progress: null, stats: null, settings: null };
+    const hasExtras = obj.extras && typeof obj.extras === 'object' && !Array.isArray(obj.extras);
+    if (!hasSets && !hasProgress && !hasStats && !hasSettings && !hasSessions && !hasExtras) throw new Error('bad-json');
+    const result = { schemaVersion: SCHEMA, sets: null, progress: null, stats: null, settings: null, extras: null };
     if (hasSets) {
       result.sets = obj.sets.map(cleanSet).filter(Boolean);
     }
@@ -259,6 +260,7 @@ const storage = (() => {
       delete s.schemaVersion;
       result.settings = s;
     }
+    if (hasExtras) result.extras = obj.extras;
     return result;
   }
 

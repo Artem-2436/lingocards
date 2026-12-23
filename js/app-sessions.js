@@ -58,11 +58,12 @@ function buildSession(setId, mode, opts) {
   const session = {
     id: model.uid('s'),
     setId, mode,
-    scope: customTerms ? 'custom' : (o.groupId ? 'group:' + o.groupId : 'all'),
+    scope: customTerms ? 'custom' : (o.assignmentId ? 'asg:' + o.assignmentId : (o.groupId ? 'group:' + o.groupId : 'all')),
     terms, index: 0, answers: [], correct: 0, total: terms.length,
     startedAt: now, finishedAt: 0, listenOnly: false, timeUp: false,
     data: {}
   };
+  if (o.assignmentId) session.assignmentId = String(o.assignmentId);
   if (mode === 'timed') {
     session.timeLimit = 5 * 60 * 1000;
     session.deadline = now + session.timeLimit;
@@ -78,12 +79,15 @@ function startSession(setId, mode, opts) {
     state.current = s;
     storage.saveCurrent(s);
   }
-  const query = (opts && opts.groupId) ? ('?group=' + encodeURIComponent(opts.groupId)) : '';
+  const qp = [];
+  if (opts && opts.groupId) qp.push('group=' + encodeURIComponent(opts.groupId));
+  if (opts && opts.assignmentId) qp.push('a=' + encodeURIComponent(opts.assignmentId));
+  const query = qp.length ? ('?' + qp.join('&')) : '';
   router.navigate('/train/' + encodeURIComponent(setId) + '/' + encodeURIComponent(mode) + query);
 }
 
 function ensureSession(setId, mode, opts) {
-  const scope = (opts && opts.scope === 'custom') ? 'custom' : ((opts && opts.groupId) ? 'group:' + opts.groupId : 'all');
+  const scope = (opts && opts.scope === 'custom') ? 'custom' : ((opts && opts.assignmentId) ? 'asg:' + opts.assignmentId : ((opts && opts.groupId) ? 'group:' + opts.groupId : 'all'));
   const match = s => s && s.setId === setId && s.mode === mode && (s.scope === scope || (s.scope === 'custom' && scope === 'all'));
   if (match(state.session)) return state.session;
   if (match(state.current)) {
@@ -147,6 +151,9 @@ function finishSession(opts) {
   if (typeof extras !== 'undefined') {
     extras.addDaily('sessions', 1);
     extras.checkAchievements();
+  }
+  if (session.assignmentId && typeof classApi !== 'undefined' && classApi.submitTraining) {
+    classApi.submitTraining(session);
   }
   router.navigate('/result/' + encodeURIComponent(id));
 }

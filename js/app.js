@@ -169,6 +169,7 @@ function updateNav(route) {
   else if (route.name === 'kids') active = 'kids';
   else if (route.name === 'feed') active = 'feed';
   else if (route.name === 'groups' || route.name === 'group') active = 'groups';
+  else if (route.name === 'class' || route.name === 'classroom' || route.name === 'class-join' || route.name === 'class-result' || route.name === 'class-student') active = 'class';
   else if (route.name === 'messages' || route.name === 'chat') active = 'messages';
   document.querySelectorAll('[data-nav]').forEach(el => {
     if (el.getAttribute('data-nav') === active) el.setAttribute('aria-current', 'page');
@@ -211,6 +212,11 @@ function renderRoute(route) {
     feed: typeof screenFeed !== 'undefined' ? screenFeed : null,
     groups: typeof screenGroups !== 'undefined' ? screenGroups : null,
     group: typeof screenGroup !== 'undefined' ? screenGroup : null,
+    class: typeof screenClass !== 'undefined' ? screenClass : null,
+    classroom: typeof screenClassroom !== 'undefined' ? screenClassroom : null,
+    'class-join': typeof screenClassJoin !== 'undefined' ? screenClassJoin : null,
+    'class-result': typeof screenClassResult !== 'undefined' ? screenClassResult : null,
+    'class-student': typeof screenClassStudent !== 'undefined' ? screenClassStudent : null,
     messages: typeof screenMessages !== 'undefined' ? screenMessages : null,
     chat: typeof screenChat !== 'undefined' ? screenChat : null,
     privacy: typeof screenPrivacy !== 'undefined' ? screenPrivacy : null,
@@ -305,7 +311,7 @@ function init() {
   // Попап входа (наш сайт и канал) и вопрос «ребёнок или подросток?»
   if (typeof onboarding !== 'undefined') onboarding.init();
 
-  // Простой service worker для офлайн-работы (статика, только на https, хеш-роутинг не трогает)
+  // Простой service worker для офлайн-работы (только на https, хеш-роутинг не трогает)
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
       try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) { /* без SW */ }

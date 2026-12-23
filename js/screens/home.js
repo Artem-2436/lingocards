@@ -1,4 +1,4 @@
-// Главная: «Продолжить», мои наборы, встроенный набор, быстрые действия.
+// Главная: «Пора повторить», «Продолжить», мои наборы, встроенный набор, быстрые действия.
 const screenHome = {
   render(root) {
     function userCard(s) {
@@ -70,6 +70,40 @@ const screenHome = {
         '</section>';
     }
 
+    // «Пора повторить»: слова, у которых подошёл срок по интервалам SRS
+    const nowTs = Date.now();
+    const dueBySet = new Map();
+    Object.keys(state.progress || {}).forEach(k => {
+      const i = k.indexOf('::');
+      if (i < 1) return;
+      const r = state.progress[k];
+      if (!r || !r.lastSeenAt || r.learned) return;
+      if ((r.dueAt || 0) > nowTs) return;
+      const setId = k.slice(0, i), term = k.slice(i + 2);
+      const set = app.getSet(setId);
+      if (!set || !(set.words || []).some(w => w.term === term)) return;
+      if (!dueBySet.has(setId)) dueBySet.set(setId, { setId, title: set.title, terms: [] });
+      dueBySet.get(setId).terms.push(term);
+    });
+    const dueSets = Array.from(dueBySet.values()).sort((a, b) => b.terms.length - a.terms.length);
+    const dueTotal = dueSets.reduce((n, s) => n + s.terms.length, 0);
+    let dueHtml = '';
+    if (dueTotal) {
+      const top = dueSets[0];
+      const preview = top.terms.slice(0, 6).map(t => '<span class="chip">' + app.esc(t) + '</span>').join('');
+      dueHtml = '<section class="card stack due-card" aria-label="Пора повторить" style="margin-bottom:18px">' +
+        '<div class="row-between" style="align-items:flex-start">' +
+          '<div class="grow">' +
+            '<div class="row" style="gap:8px"><span class="due-emoji" aria-hidden="true">⏰</span><h2 style="margin:0">Пора повторить</h2><span class="chip chip-progress">' + app.wordsLabel(dueTotal) + '</span></div>' +
+            '<div class="muted small wrap-anywhere" style="margin-top:4px">Подошёл срок повторения по интервалам SRS: «' + app.esc(top.title) + '»' +
+              (dueSets.length > 1 ? ' и ещё наборов: ' + (dueSets.length - 1) : '') + '.</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-primary" id="btn-due">🔁 Повторить</button>' +
+        '</div>' +
+        '<div class="row due-chips">' + preview + (top.terms.length > 6 ? '<span class="chip">+' + (top.terms.length - 6) + '</span>' : '') + '</div>' +
+      '</section>';
+    }
+
     const userHtml = state.sets.length
       ? '<div class="grid-sets">' + state.sets.map(userCard).join('') + '</div>'
       : '<div class="empty">' +
@@ -84,6 +118,7 @@ const screenHome = {
         '<p class="page-sub">Карточки, выбор перевода, диктант, пары и повторение ошибок — без регистрации, прогресс хранится в браузере.</p>' +
       '</div>' +
       continueHtml +
+      dueHtml +
       '<div class="home-actions" style="margin-bottom:6px">' +
         '<button type="button" class="btn btn-primary" id="btn-create">+ Создать набор</button>' +
         '<button type="button" class="btn btn-secondary" id="btn-import">📋 Импортировать список</button>' +
@@ -110,6 +145,11 @@ const screenHome = {
         return;
       }
       if (e.target.closest('#btn-discard')) { app.discardCurrent(); return; }
+      if (e.target.closest('#btn-due')) {
+        const top = dueSets[0];
+        if (top && top.terms.length) app.startSession(top.setId, 'review', { terms: top.terms.slice() });
+        return;
+      }
       if (e.target.closest('#btn-create')) {
         app.promptSet({ title: 'Новый набор', okText: 'Создать' }).then(res => {
           if (!res) return;

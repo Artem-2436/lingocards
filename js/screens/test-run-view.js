@@ -45,6 +45,15 @@ const testRunView = (() => {
           '<span class="dict-translation wrap-anywhere">' + (q.useTranslation ? '«' + app.esc(q.prompt) + '»' : '[' + app.esc(q.prompt) + ']') + '</span></div>' +
           '<div class="choice-opts">' + q.options.map((o, i) => '<button type="button" class="opt-btn" data-opt="' + i + '"' + dis + '><span class="opt-num" aria-hidden="true">' + (i + 1) + '</span><span class="wrap-anywhere">' + app.esc(o) + '</span></button>').join('') + '</div>';
       }
+      if (q.type === 'listenwrite') {
+        return '<div class="dict-prompt"><span class="dict-label">Прослушайте и напишите слово или фразу по-английски</span>' + speakBtn(q.word.term) + '</div>' +
+          '<div class="row" style="justify-content:center;margin-bottom:6px"><button type="button" class="btn btn-secondary btn-sm" data-speak="' + app.esc(q.word.term) + '">🔊 Повторить</button></div>' +
+          '<form class="dict-form" id="tr-form" autocomplete="off" novalidate>' +
+            '<label class="sr-only" for="tr-input">Ответ по-английски</label>' +
+            '<input class="input dict-input" id="tr-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Напишите, что слышите"' + dis + '>' +
+            '<button type="submit" class="btn btn-primary btn-big btn-block"' + dis + '>Проверить</button>' +
+          '</form>';
+      }
       if (q.type === 'typing' || q.type === 'timed') {
         return '<div class="dict-prompt"><span class="dict-label">Напишите по-английски</span><span class="dict-translation wrap-anywhere">' + app.esc(q.word.translation) + '</span></div>' +
           '<form class="dict-form" id="tr-form" autocomplete="off" novalidate>' +

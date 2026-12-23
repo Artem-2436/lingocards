@@ -198,6 +198,7 @@ function renderRoute(route) {
     'test-edit': typeof screenTestEdit !== 'undefined' ? screenTestEdit : null,
     'test-run': typeof screenTestRun !== 'undefined' ? screenTestRun : null,
     'test-result': typeof screenTests !== 'undefined' ? screenTests : null,
+    'test-shared': typeof screenTests !== 'undefined' ? screenTests : null,
     cards: typeof screenCards !== 'undefined' ? screenCards : null,
     profile: typeof screenProfile !== 'undefined' ? screenProfile : null,
     games: typeof screenGames !== 'undefined' ? screenGames : null,

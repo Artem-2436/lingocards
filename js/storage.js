@@ -18,7 +18,8 @@ const storage = (() => {
     theme: 'system',
     sessionSize: 20,
     shuffle: true,
-    autoNext: true
+    autoNext: true,
+    teacherMode: false
   };
 
   // Безопасное чтение: любая ошибка возвращает запасное значение

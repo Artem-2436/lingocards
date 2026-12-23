@@ -19,6 +19,11 @@ const router = (() => {
     { name: 'feed', pattern: /^\/feed\/?$/ },
     { name: 'groups', pattern: /^\/groups\/?$/ },
     { name: 'group', pattern: /^\/group\/([^/]+)\/?$/ },
+    { name: 'class', pattern: /^\/class\/?$/ },
+    { name: 'class-join', pattern: /^\/class\/join\/([^/]+)\/?$/ },
+    { name: 'classroom', pattern: /^\/class\/([^/]+)\/?$/ },
+    { name: 'class-result', pattern: /^\/class\/([^/]+)\/a\/([^/]+)\/?$/ },
+    { name: 'class-student', pattern: /^\/class\/([^/]+)\/a\/([^/]+)\/u\/([^/]+)\/?$/ },
     { name: 'messages', pattern: /^\/messages\/?$/ },
     { name: 'chat', pattern: /^\/chat\/([^/]+)\/?$/ },
     { name: 'test-shared', pattern: /^\/test-shared\/([^/]+)\/?$/ },
@@ -34,6 +39,10 @@ const router = (() => {
     'test-run': ['id'],
     'test-result': ['attemptId'],
     group: ['id'],
+    'class-join': ['code'],
+    classroom: ['id'],
+    'class-result': ['id', 'aid'],
+    'class-student': ['id', 'aid', 'uid'],
     chat: ['id'],
     'test-shared': ['code']
   };
@@ -115,6 +124,11 @@ const router = (() => {
     if (name === 'feed') return '/feed';
     if (name === 'groups') return '/groups';
     if (name === 'group') return '/group/' + encodeURIComponent(p.id);
+    if (name === 'class') return '/class';
+    if (name === 'class-join') return '/class/join/' + encodeURIComponent(p.code || '');
+    if (name === 'classroom') return '/class/' + encodeURIComponent(p.id);
+    if (name === 'class-result') return '/class/' + encodeURIComponent(p.id) + '/a/' + encodeURIComponent(p.aid);
+    if (name === 'class-student') return '/class/' + encodeURIComponent(p.id) + '/a/' + encodeURIComponent(p.aid) + '/u/' + encodeURIComponent(p.uid);
     if (name === 'messages') return '/messages';
     if (name === 'chat') return '/chat/' + encodeURIComponent(p.id);
     if (name === 'test-shared') return '/test-shared/' + encodeURIComponent(p.code || '');

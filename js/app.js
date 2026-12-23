@@ -165,7 +165,8 @@ function updateNav(route) {
   else if (route.name === 'profile') active = 'profile';
   else if (route.name === 'games') active = 'games';
   else if (route.name === 'stats') active = 'stats';
-  else if (route.name === 'settings') active = 'settings';
+  else if (route.name === 'settings' || route.name === 'privacy') active = 'settings';
+  else if (route.name === 'kids') active = 'kids';
   else if (route.name === 'feed') active = 'feed';
   else if (route.name === 'groups' || route.name === 'group') active = 'groups';
   else if (route.name === 'messages' || route.name === 'chat') active = 'messages';
@@ -178,6 +179,11 @@ function updateNav(route) {
 let lastRenderedKey = null;
 
 function renderRoute(route) {
+  // В детском режиме обычные разделы закрыты: выйти можно только по PIN родителя.
+  if (typeof kids !== 'undefined' && kids.isActive() && route.name !== 'kids') {
+    router.replace('/kids');
+    return;
+  }
   state.route = route;
   if (currentCleanup) {
     try { currentCleanup(); } catch (e) { /* игнорируем */ }
@@ -206,7 +212,9 @@ function renderRoute(route) {
     groups: typeof screenGroups !== 'undefined' ? screenGroups : null,
     group: typeof screenGroup !== 'undefined' ? screenGroup : null,
     messages: typeof screenMessages !== 'undefined' ? screenMessages : null,
-    chat: typeof screenChat !== 'undefined' ? screenChat : null
+    chat: typeof screenChat !== 'undefined' ? screenChat : null,
+    privacy: typeof screenPrivacy !== 'undefined' ? screenPrivacy : null,
+    kids: typeof screenKids !== 'undefined' ? screenKids : null
   };
   const screen = map[route.name];
   main.innerHTML = '';
@@ -283,10 +291,21 @@ function init() {
     if (document.visibilityState === 'hidden') storage.flushProgress();
   });
 
+  // Если выбран детский режим — при новом входе включаем его сразу
+  let autoKids = false;
+  try { autoKids = (typeof kids !== 'undefined' && typeof onboarding !== 'undefined' && kids.shouldAutoEnter()); } catch (e) { autoKids = false; }
+  if (autoKids) {
+    kids.activate({ silent: true });
+    if (router.currentRoute().name !== 'kids') {
+      try { history.replaceState(null, '', '#/kids'); } catch (e) { window.location.hash = '#/kids'; }
+    }
+  }
   router.start(route => renderRoute(route));
   renderRoute(router.currentRoute());
+  // Попап входа (наш сайт и канал) и вопрос «ребёнок или подросток?»
+  if (typeof onboarding !== 'undefined') onboarding.init();
 
-  // Простой service worker для офлайн-работы (только на https, хеш-роутинг не трогает)
+  // Простой service worker для офлайн-работы (статика, только на https, хеш-роутинг не трогает)
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
       try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) { /* без SW */ }

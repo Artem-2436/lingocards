@@ -1,4 +1,4 @@
-// 10 типов блоков конструктора тестов: описание и сборка вопросов.
+// 11 типов блоков конструктора тестов: описание и сборка вопросов.
 const testTypes = (() => {
   const defs = {
     choice4: { icon: '🔤', title: 'Выбор перевода', desc: 'Дано английское слово — выберите перевод из 4 вариантов.', defaultCount: 10 },
@@ -10,9 +10,10 @@ const testTypes = (() => {
     match: { icon: '🔗', title: 'Подбери пару', desc: 'Соедините до 4 английских слов с их переводами. Один вопрос — одна четвёрка слов.', defaultCount: 8 },
     order: { icon: '🧱', title: 'Расставь слова по порядку', desc: 'Соберите английское предложение из слов (берутся примеры из словаря).', defaultCount: 6 },
     transcription: { icon: '🔊', title: 'Транскрипция', desc: 'Узнайте слово по транскрипции и выберите его из 4 вариантов.', defaultCount: 8 },
-    timed: { icon: '⏱️', title: 'Диктант на время', desc: 'Пишите английские слова по переводу на скорость. Работает ограничение времени блока.', defaultCount: 10 }
+    timed: { icon: '⏱️', title: 'Диктант на время', desc: 'Пишите английские слова по переводу на скорость. Работает ограничение времени блока.', defaultCount: 10 },
+    listenwrite: { icon: '🎧', title: 'Диктант на слух', desc: 'Слово звучит по-английски — напишите его. Слово не показывается, нужна озвучка.', defaultCount: 8 }
   };
-  const orderList = ['choice4', 'typing', 'listening', 'gap', 'letters', 'truefalse', 'match', 'order', 'transcription', 'timed'];
+  const orderList = ['choice4', 'typing', 'listening', 'gap', 'letters', 'truefalse', 'match', 'order', 'transcription', 'timed', 'listenwrite'];
   function has(type) { return Object.prototype.hasOwnProperty.call(defs, type); }
   function title(type) { return defs[type] ? defs[type].title : type; }
   function icon(type) { return defs[type] ? defs[type].icon : '❓'; }
@@ -85,6 +86,10 @@ const testTypes = (() => {
     }
 
     let words = picked.slice(0, limit);
+    if (block.type === 'order') {
+      // Для порядка слов нужны примеры; если их нет, используем простую фразу-подсказку
+      words = words.filter(w => w.example && w.example.trim());
+    }
     words.forEach(w => {
       if (block.type === 'choice4') {
         const opts = srs.shuffle([w.translation].concat(distractors(w, all, pool, 3, 'translation')));
@@ -114,6 +119,8 @@ const testTypes = (() => {
         qs.push({ type: 'transcription', word: w, options: opts, answer: w.term, prompt: w.transcription || w.translation, useTranslation: !w.transcription });
       } else if (block.type === 'timed') {
         qs.push({ type: 'timed', word: w, accept: translationVariants(w.translation), prompt: w.translation });
+      } else if (block.type === 'listenwrite') {
+        qs.push({ type: 'listenwrite', word: w, accept: [norm(w.term)], prompt: '' });
       }
     });
     return qs;

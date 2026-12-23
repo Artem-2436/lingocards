@@ -44,6 +44,7 @@ const CORE = [
   './js/screens/learn.js',
   './js/screens/cards.js',
   './js/screens/tests.js',
+  './js/screens/tests-shared.js',
   './js/screens/test-edit.js',
   './js/screens/test-run-view.js',
   './js/screens/test-run.js',

@@ -4,6 +4,7 @@ const screenTrain = {
     const setId = route.params.setId;
     const mode = route.params.mode;
     const groupId = route.query.group || '';
+    const assignmentId = route.query.a || '';
     const set = app.getSet(setId);
 
     if (!set) {
@@ -32,7 +33,7 @@ const screenTrain = {
       return;
     }
 
-    const session = app.ensureSession(setId, mode, { groupId });
+    const session = app.ensureSession(setId, mode, { groupId, assignmentId });
     if (!session || !session.terms.length) {
       if (mode === 'mistakes') {
         // Ошибок нет — показываем сообщение и предлагаем тренировать весь набор
@@ -41,7 +42,7 @@ const screenTrain = {
           '<p class="small">Слова с ошибками появятся здесь после неверных ответов.</p>' +
           '<button type="button" class="btn btn-primary" id="train-all">Тренировать весь набор</button></div>';
         const allBtn = root.querySelector('#train-all');
-        allBtn.addEventListener('click', () => app.startSession(setId, 'flashcards', { groupId }));
+        allBtn.addEventListener('click', () => app.startSession(setId, 'flashcards', { groupId, assignmentId }));
         return () => { state.session = null; };
       }
       root.innerHTML = '<div class="empty"><div class="empty-emoji">📭</div><div class="empty-title">' + app.esc(i18n.t('msg.emptySet')) + '</div></div>';
@@ -62,7 +63,7 @@ const screenTrain = {
     }
 
     const group = (groupId && set.groups) ? set.groups.find(g => g.id === groupId) : null;
-    const title = app.modeName(mode) + (group ? ' · ' + group.title : '');
+    const title = app.modeName(mode) + (group ? ' · ' + group.title : '') + (assignmentId ? ' · задание класса' : '');
 
     root.innerHTML =
       '<section class="train" aria-label="Тренировка">' +

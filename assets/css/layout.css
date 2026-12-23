@@ -60,16 +60,18 @@
 }
 .container:focus { outline: none; }
 
-/* Нижняя панель вкладок на телефоне */
+/* Нижняя панель вкладок на телефоне: все 5 вкладок в один ряд */
 .tabbar {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--surface);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
   box-shadow: 0 -2px 12px rgba(21, 26, 45, .06);
 }
 .tabbar a {
@@ -78,14 +80,23 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 0;
   min-height: var(--tabbar-h);
-  font-size: 12px;
+  padding: 6px 2px;
+  font-size: 11px;
+  line-height: 1.15;
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 .tabbar a[aria-current="page"] { color: var(--accent); }
 .tab-ico { font-size: 20px; line-height: 1; }
+@media (max-width: 380px) {
+  .tabbar a { font-size: 10.5px; padding: 5px 1px; }
+  .tab-ico { font-size: 19px; }
+}
 
 @media (min-width: 768px) {
   .topnav { display: flex; }

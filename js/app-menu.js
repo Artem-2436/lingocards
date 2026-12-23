@@ -92,6 +92,11 @@ const appMenu = (() => {
     window.addEventListener('hashchange', close);
     updateAccount();
     if (typeof cloud !== 'undefined' && cloud.onChange) cloud.onChange(() => updateAccount());
+    // Счётчик непрочитанных сообщений из социального модуля
+    if (typeof social !== 'undefined' && social.onUnread) {
+      social.onUnread(n => setUnread(n));
+      setUnread(social.getUnread ? social.getUnread() : 0);
+    }
   }
 
   return { init, open, close, isOpen, setUnread, updateAccount };

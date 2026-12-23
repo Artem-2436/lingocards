@@ -18,6 +18,7 @@ const screenSet = {
       { id: 'flashcards', icon: '🃏', primary: true },
       { id: 'choice', icon: '✅' },
       { id: 'dictation', icon: '⌨️' },
+      { id: 'listen', icon: '🎧' },
       { id: 'pairs', icon: '🧩' },
       { id: 'mistakes', icon: '🔁' },
       { id: 'timed', icon: '⏱️' }
@@ -181,6 +182,7 @@ const screenSet = {
           '</div>' +
           '<p class="error-text" id="ed-error" hidden></p>' +
           '<p class="hint" id="ed-dup" hidden></p>' +
+          '<p class="hint">В поле «Слово» можно писать не только слово, но и фразу или предложение — они работают в карточках и диктанте.</p>' +
           '<div class="stack" id="ed-words">' +
             (draft.words.length ? draft.words.map(draftRow).join('') : '<p class="hint">Слов пока нет. Нажмите «Добавить слово» или сохраните набор и импортируйте список.</p>') +
           '</div>' +
@@ -285,8 +287,10 @@ const screenSet = {
           return;
         }
         if (e.target.closest('[data-save]')) { saveEdit(); return; }
-        if (e.target.closest('[data-cancel-edit]')) {
-          editing = false; draft = null; render();
+        if (e.target.closest('[data-cancel-edit]') || e.target.closest('a[href="#/"]')) {
+          if (e.target.closest('[data-cancel-edit]')) {
+            editing = false; draft = null; render();
+          }
           return;
         }
         return;

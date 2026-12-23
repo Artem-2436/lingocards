@@ -288,5 +288,5 @@ const cloud = (() => {
     window.addEventListener('pagehide', () => { if (st.token && (pushTimer || pendingDeleted.sets.length || pendingDeleted.tests.length || pendingDeleted.cards.length)) pushNow(); });
   }
 
-  return { init, register, login, logout, syncNow, scheduleSync, queueDelete, onChange, getState: snapshot, buildPayload };
+  return { init, register, login, logout, syncNow, scheduleSync, queueDelete, onChange, getState: snapshot, buildPayload, rpc, token: () => st.token };
 })();

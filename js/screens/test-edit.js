@@ -1,7 +1,10 @@
 // Конструктор теста: название, блоки 10 типов, слова из наборов, число вопросов, перемешивание.
 const screenTestEdit = {
   render(root, route) {
-    const id = route.params.id || '';
+    // Без id (например, #/test-edit) открываем пустой конструктор нового теста.
+    // «Тест не найден» показываем только для реально несуществующего id.
+    let id = route.params.id || '';
+    if (id === 'undefined' || id === 'null') id = '';
     let test, isNew = false;
     if (id) {
       const ex = extras.getTest(id);
@@ -152,6 +155,7 @@ const screenTestEdit = {
       if (!words.length) words = app.allWordsPool().map(w => extras.cleanTestWord(w)).filter(Boolean);
       if (!words.length) { app.toast('Нет слов для выбора'); return; }
       const selected = new Set(block.words.map(w => w.term.toLowerCase()));
+      // Убираем дубли слов по term
       const seen = new Set();
       words = words.filter(w => { const k = w.term.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
       let preChecked = selected.size ? selected : null;
@@ -241,6 +245,7 @@ const screenTestEdit = {
         b.sourceSetId = defaultSource();
         b.words = sourceWords(b.sourceSetId);
         if (addType === 'order') {
+          // Для порядка слов нужны примеры — берём сначала слова с примерами
           const withEx = b.words.filter(w => w.example);
           if (withEx.length) b.words = withEx;
         }

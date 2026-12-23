@@ -1,0 +1,417 @@
+/* Детский режим, попап входа, вопрос о возрасте и политика конфиденциальности */
+
+/* ---------- Скрытие обычного интерфейса в детском режиме ---------- */
+body.kids-active { background: #EAF6FF !important; }
+body.kids-active .topbar,
+body.kids-active .tabbar,
+body.kids-active .drawer,
+body.kids-active .drawer-backdrop,
+body.kids-active #skip-link,
+body.kids-active #save-banner { display: none !important; }
+body.kids-active #main.container { max-width: none; padding: 0; margin: 0; overflow-x: hidden; }
+body.kids-active { overflow-x: hidden; }
+
+/* ---------- Общий каркас детского экрана ---------- */
+.kids {
+  --k-ink: #1F2440;
+  --k-muted: #5A6388;
+  --k-sky: #3BB4FF;
+  --k-yellow: #FFC53D;
+  --k-coral: #FF7A6B;
+  --k-mint: #2ED47A;
+  color: var(--k-ink);
+  font-size: 18px;
+  line-height: 1.35;
+  min-height: 100vh;
+  padding: 14px 14px 28px;
+  max-width: 600px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.kids h1 { font-size: 28px; line-height: 1.15; color: var(--k-ink); }
+.kids button { font-family: inherit; color: inherit; }
+.kids :focus-visible { outline: 3px solid var(--kh, #3BB4FF); outline-offset: 3px; border-radius: 16px; }
+.kids .grow { flex: 1 1 auto; min-width: 0; }
+.kids .small { font-size: 13px; }
+
+/* ---------- Верхняя строка ---------- */
+.k-topbar, .k-top {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 48px; margin-bottom: 10px;
+}
+.k-brand { font-weight: 800; font-size: 15px; color: var(--k-muted); margin-right: auto; }
+.k-back {
+  border: 0; background: rgba(255, 255, 255, .85);
+  border-radius: 999px; min-height: 44px; padding: 0 16px;
+  font-weight: 800; font-size: 16px; color: var(--k-ink);
+  box-shadow: 0 2px 8px rgba(31, 36, 64, .08);
+}
+.k-title { font-weight: 800; font-size: 18px; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-stars {
+  margin-left: auto; background: #FFF4CC; color: #7A5200; font-weight: 800;
+  border-radius: 999px; padding: 8px 14px; font-size: 17px; white-space: nowrap;
+  border: 2px solid #FFE08A;
+}
+
+/* ---------- Главный экран ---------- */
+.k-hero-card-big {
+  background: linear-gradient(160deg, #FFFFFF 0%, color-mix(in srgb, var(--hc, #FF8A3D) 24%, #FFFFFF) 100%);
+  border: 3px solid color-mix(in srgb, var(--hc, #FF8A3D) 45%, #FFFFFF);
+  border-radius: 30px;
+  padding: 20px 18px 18px;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(31, 36, 64, .10);
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.k-mascot { position: relative; display: inline-block; }
+.k-mascot-emoji {
+  display: inline-block; font-size: 96px; line-height: 1.05;
+  animation: kidBounce 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 8px 10px rgba(31, 36, 64, .15));
+}
+.k-mascot-badge {
+  position: absolute; right: -12px; top: -6px; font-size: 32px;
+  transform: rotate(12deg);
+}
+.k-hero-name { font-size: 28px; font-weight: 900; margin-top: 6px; }
+.k-hero-say { font-size: 19px; font-weight: 700; color: var(--k-muted); margin-top: 4px; }
+.k-level {
+  display: inline-block; margin-top: 12px; background: #FFFFFF; border-radius: 999px;
+  padding: 6px 14px; font-weight: 700; font-size: 14px; color: var(--k-muted);
+  border: 2px solid rgba(31, 36, 64, .08);
+}
+.k-streak {
+  display: inline-block; margin-top: 10px; margin-left: 6px; background: #FFE9D6; color: #8A4200;
+  border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 14px;
+}
+.k-big-btns { display: flex; flex-direction: column; gap: 12px; }
+.k-big {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 70px; padding: 14px 18px;
+  border: 0; border-radius: 24px;
+  font-size: 23px; font-weight: 900; letter-spacing: .2px;
+  color: #FFFFFF;
+  box-shadow: 0 8px 0 rgba(31, 36, 64, .14), 0 12px 22px rgba(31, 36, 64, .10);
+  transition: transform .08s ease-out, box-shadow .08s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-big:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(31, 36, 64, .14), 0 6px 14px rgba(31, 36, 64, .10); }
+.k-big:disabled { opacity: .6; }
+.k-big-ico { font-size: 30px; line-height: 1; }
+.k-big-play { background: linear-gradient(160deg, #FFB020, #FF8A3D); }
+.k-big-words { background: linear-gradient(160deg, #4FC3FF, #2E9BFF); }
+.k-big-stick { background: linear-gradient(160deg, #FF8FB8, #FF6B8B); }
+.k-parent-link {
+  display: block; margin: 22px auto 0; border: 0; background: transparent;
+  color: #8A93B5; font-size: 13px; font-weight: 600; padding: 12px 16px; min-height: 44px;
+  text-decoration: underline; text-decoration-color: rgba(138, 147, 181, .5);
+}
+
+/* ---------- Нижняя кнопка «Домой» ---------- */
+.k-sub { padding-bottom: 96px; }
+.k-homebar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: center;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0));
+  background: linear-gradient(to top, rgba(234, 246, 255, .98) 60%, rgba(234, 246, 255, 0));
+  pointer-events: none;
+}
+.k-home-btn {
+  pointer-events: auto;
+  border: 0; border-radius: 999px;
+  background: #FFFFFF; color: var(--k-ink);
+  min-height: 56px; padding: 0 34px;
+  font-size: 20px; font-weight: 900;
+  box-shadow: 0 6px 18px rgba(31, 36, 64, .16), 0 0 0 3px rgba(59, 180, 255, .25);
+}
+.k-home-btn:active { transform: translateY(2px); }
+
+/* ---------- Выбор героя ---------- */
+.k-choice { padding-top: 8px; }
+.k-choice-head { text-align: center; margin-bottom: 16px; }
+.k-choice-head h1 { margin-bottom: 6px; }
+.k-choice-sub { color: var(--k-muted); font-size: 16px; font-weight: 600; }
+.k-hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 480px) { .k-hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.k-hero-card {
+  border: 3px solid #FFFFFF; border-radius: 24px; padding: 14px 10px;
+  background: linear-gradient(165deg, #FFFFFF 0%, color-mix(in srgb, var(--hc, #FF8A3D) 22%, #FFFFFF) 100%);
+  box-shadow: 0 8px 18px rgba(31, 36, 64, .08);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-height: 150px; text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-hero-card.is-active { border-color: var(--hc, #FF8A3D); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hc, #FF8A3D) 35%, transparent); }
+.k-hero-card:active { transform: scale(.98); }
+.k-hero-emoji { font-size: 54px; line-height: 1.1; }
+.k-hero-title { font-weight: 900; font-size: 18px; }
+.k-hero-about { font-size: 13px; color: var(--k-muted); font-weight: 600; }
+.k-link-btn { display: block; margin: 16px auto 0; border: 0; background: transparent; color: var(--k-muted); font-weight: 700; font-size: 14px; padding: 12px 16px; min-height: 44px; text-decoration: underline; }
+
+/* ---------- Игры: выбор ---------- */
+.k-theme-scroll {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.k-theme-scroll::-webkit-scrollbar { display: none; }
+.k-theme-chip {
+  flex: 0 0 auto; border: 2px solid #FFFFFF; background: #FFFFFF; color: var(--k-ink);
+  border-radius: 999px; padding: 10px 16px; min-height: 46px;
+  font-weight: 800; font-size: 16px; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(31, 36, 64, .08);
+}
+.k-theme-chip.is-active { background: var(--k-sky); color: #FFFFFF; border-color: #FFFFFF; box-shadow: 0 0 0 3px rgba(59, 180, 255, .35); }
+.k-section-note { color: var(--k-muted); font-size: 14px; font-weight: 600; margin: 4px 2px 12px; }
+.k-games { display: flex; flex-direction: column; gap: 12px; }
+.k-game-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  border: 3px solid #FFFFFF; border-radius: 24px; background: #FFFFFF;
+  padding: 14px 16px; min-height: 82px;
+  box-shadow: 0 8px 18px rgba(31, 36, 64, .08);
+  -webkit-tap-highlight-color: transparent;
+}
+.k-game-card:active { transform: scale(.985); }
+.k-game-ico { font-size: 38px; line-height: 1; width: 50px; text-align: center; flex: 0 0 auto; }
+.k-game-title { display: block; font-weight: 900; font-size: 20px; }
+.k-game-desc { display: block; color: var(--k-muted); font-size: 14px; font-weight: 600; margin-top: 2px; }
+.k-game-go { color: var(--k-sky); font-size: 20px; flex: 0 0 auto; }
+
+/* ---------- Мои слова ---------- */
+.k-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 520px) { .k-theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.k-theme-card {
+  border: 3px solid #FFFFFF; border-radius: 24px;
+  background: linear-gradient(165deg, #FFFFFF, #F2FAFF);
+  padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 132px; text-align: center; box-shadow: 0 8px 18px rgba(31, 36, 64, .08);
+  -webkit-tap-highlight-color: transparent;
+}
+.k-theme-card:active { transform: scale(.98); }
+.k-theme-ico { font-size: 44px; line-height: 1.1; }
+.k-theme-name { font-weight: 900; font-size: 18px; }
+.k-theme-count { font-size: 13px; color: var(--k-muted); font-weight: 700; }
+.k-word-list { display: flex; flex-direction: column; gap: 10px; }
+.k-word-card {
+  display: flex; align-items: center; gap: 12px;
+  background: #FFFFFF; border: 3px solid #FFFFFF; border-radius: 24px;
+  padding: 12px 14px; box-shadow: 0 8px 18px rgba(31, 36, 64, .07);
+}
+.k-word-emoji { font-size: 44px; line-height: 1; flex: 0 0 auto; width: 54px; text-align: center; }
+.k-word-term { font-size: 24px; font-weight: 900; }
+.k-word-tr { font-size: 18px; font-weight: 700; color: var(--kh, #FF8A3D); }
+.k-word-phrase { font-size: 14px; color: var(--k-muted); font-weight: 600; margin-top: 2px; }
+
+/* ---------- Кнопка озвучки ---------- */
+.k-hear-btn {
+  border: 0; border-radius: 999px; background: #E8F6FF; color: #0B6FB8;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 56px; min-height: 56px; font-size: 26px;
+  box-shadow: 0 4px 0 rgba(11, 111, 184, .15);
+  -webkit-tap-highlight-color: transparent;
+}
+.k-hear-btn:active { transform: translateY(2px); }
+.k-hear-small { min-width: 52px; min-height: 52px; font-size: 24px; flex: 0 0 auto; }
+.k-hear-big { min-width: 120px; min-height: 120px; font-size: 62px; margin: 0 auto; border-radius: 36px; background: linear-gradient(160deg, #4FC3FF, #2E9BFF); color: #FFFFFF; box-shadow: 0 8px 0 rgba(11, 111, 184, .25); }
+
+/* ---------- Наклейки ---------- */
+.k-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.k-stat { background: #FFFFFF; border: 3px solid #FFFFFF; border-radius: 20px; padding: 10px 6px; text-align: center; box-shadow: 0 6px 14px rgba(31, 36, 64, .07); }
+.k-stat-val { font-weight: 900; font-size: 20px; }
+.k-stat-lbl { font-size: 12px; color: var(--k-muted); font-weight: 700; }
+.k-diploma {
+  background: linear-gradient(160deg, #FFF9E6, #FFE9B8); border: 3px solid #FFD666;
+  border-radius: 26px; padding: 16px; text-align: center; margin-bottom: 16px;
+  box-shadow: 0 8px 18px rgba(122, 82, 0, .10);
+}
+.k-diploma.is-locked { background: #FFFFFF; border-color: #E6ECFA; box-shadow: none; }
+.k-diploma-emoji { font-size: 44px; line-height: 1; }
+.k-diploma-title { font-weight: 900; font-size: 22px; color: #7A5200; }
+.k-diploma.is-locked .k-diploma-title { color: var(--k-ink); }
+.k-diploma-name { font-size: 17px; margin-top: 4px; }
+.k-diploma-meta { font-size: 14px; color: var(--k-muted); font-weight: 600; margin-top: 4px; }
+.k-diploma-hero { font-size: 40px; margin-top: 6px; }
+.k-h2 { font-size: 20px; font-weight: 900; margin: 14px 2px 10px; }
+.k-sticker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 520px) { .k-sticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.k-sticker {
+  background: #FFFFFF; border: 3px solid #FFFFFF; border-radius: 22px; padding: 12px 8px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  box-shadow: 0 6px 14px rgba(31, 36, 64, .07); min-height: 120px;
+}
+.k-sticker.is-locked { opacity: .55; filter: grayscale(.6); box-shadow: none; }
+.k-sticker.is-earned { background: linear-gradient(165deg, #FFFFFF, #FFF6D9); border-color: #FFE08A; }
+.k-sticker-ico { font-size: 38px; line-height: 1.1; }
+.k-sticker-title { font-weight: 900; font-size: 15px; }
+.k-sticker-desc { font-size: 12px; color: var(--k-muted); font-weight: 600; }
+
+/* ---------- Игра: общее ---------- */
+.k-game-bar { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--k-muted); margin: 2px 2px 6px; font-size: 15px; }
+.k-game-star { color: #7A5200; background: #FFF4CC; border-radius: 999px; padding: 3px 12px; }
+.k-progress { height: 12px; background: rgba(31, 36, 64, .08); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+.k-progress-bar { height: 100%; background: linear-gradient(90deg, #4FC3FF, #2ED47A); border-radius: 999px; transition: width .25s ease-out; }
+.k-game-hint { text-align: center; font-weight: 700; color: var(--k-muted); margin-bottom: 12px; }
+.k-question { text-align: center; margin-bottom: 14px; }
+.k-q-emoji { font-size: 84px; line-height: 1.1; }
+.k-q-word { font-size: 32px; font-weight: 900; margin-top: 4px; overflow-wrap: anywhere; }
+.k-q-sub { font-size: 16px; font-weight: 700; color: var(--k-muted); margin-top: 4px; }
+.k-answer-line { text-align: center; font-weight: 800; font-size: 18px; margin-top: 10px; color: #147A4B; }
+.k-msg {
+  margin-top: 14px; text-align: center; font-weight: 800; font-size: 18px;
+  background: #FFF6E0; color: #7A5200; border-radius: 18px; padding: 12px 14px;
+}
+.k-msg.is-good, .k-msg:has(⭐) { background: #E3F9EC; color: #0E6B41; }
+.k-hint-box { margin-top: 12px; text-align: center; font-weight: 700; background: #EEF6FF; color: #1C5D99; border-radius: 18px; padding: 10px 14px; }
+
+/* ---------- Игра: выбери из трёх ---------- */
+.k-opts { display: flex; flex-direction: column; gap: 10px; }
+.k-opt {
+  border: 3px solid #FFFFFF; border-radius: 22px; background: #FFFFFF;
+  min-height: 64px; padding: 12px 16px; font-size: 22px; font-weight: 800;
+  box-shadow: 0 6px 0 rgba(31, 36, 64, .10); color: var(--k-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.k-opt:active { transform: translateY(3px); }
+.k-opt.is-wrong { background: #FFE8E4; border-color: #FFB3A8; color: #A33627; opacity: .75; }
+.k-opt.is-correct { background: #DFF8E9; border-color: #7FE0AB; color: #0E6B41; }
+
+/* ---------- Игра: найди пару ---------- */
+.k-pairs-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.k-pairs-col { display: flex; flex-direction: column; gap: 10px; }
+.k-pair-word {
+  border: 3px solid #FFFFFF; border-radius: 20px; background: #FFFFFF;
+  min-height: 70px; padding: 10px 8px; font-size: 20px; font-weight: 900;
+  box-shadow: 0 6px 0 rgba(31, 36, 64, .10); color: var(--k-ink); overflow-wrap: anywhere;
+}
+.k-pair-word.is-picked { background: #E3F4FF; border-color: var(--k-sky); box-shadow: 0 0 0 4px rgba(59, 180, 255, .3); }
+.k-pair-word.is-done, .k-pair-pic.is-done { opacity: .35; box-shadow: none; }
+.k-pair-pic {
+  border: 3px solid #FFFFFF; border-radius: 20px; background: #FFFFFF;
+  min-height: 70px; font-size: 42px; line-height: 1; padding: 8px;
+  box-shadow: 0 6px 0 rgba(31, 36, 64, .10);
+  -webkit-tap-highlight-color: transparent;
+}
+.k-pair-pic:active { transform: translateY(3px); }
+
+/* ---------- Игра: собери слово ---------- */
+.k-slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+.k-slot {
+  min-width: 44px; height: 54px; padding: 0 6px; border-radius: 14px;
+  background: #FFFFFF; border: 3px dashed #C9D6F0; color: var(--k-muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900;
+}
+.k-slot.is-filled { border-style: solid; border-color: var(--k-sky); color: var(--k-ink); background: #EAF6FF; }
+.k-slot.is-hint { border-style: solid; border-color: #FFD666; background: #FFF8E0; color: #7A5200; }
+.k-tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.k-tile {
+  min-width: 58px; min-height: 62px; padding: 6px 12px; border: 0; border-radius: 18px;
+  background: linear-gradient(160deg, #FFE08A, #FFC53D); color: #5C3D00;
+  font-size: 28px; font-weight: 900;
+  box-shadow: 0 6px 0 rgba(122, 82, 0, .25);
+  -webkit-tap-highlight-color: transparent;
+}
+.k-tile:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(122, 82, 0, .25); }
+.k-build-actions { display: flex; justify-content: center; margin-top: 14px; }
+
+/* ---------- Игра: услышь и нажми ---------- */
+.k-pic-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.k-pic-opt {
+  border: 3px solid #FFFFFF; border-radius: 24px; background: #FFFFFF;
+  min-height: 108px; padding: 8px; box-shadow: 0 6px 0 rgba(31, 36, 64, .10);
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-pic-opt:active { transform: translateY(3px); }
+.k-pic-emoji { font-size: 54px; line-height: 1; }
+.k-pic-opt.is-wrong { background: #FFE8E4; border-color: #FFB3A8; opacity: .6; }
+.k-pic-opt.is-correct { background: #DFF8E9; border-color: #7FE0AB; box-shadow: 0 0 0 4px rgba(46, 212, 122, .3); }
+.k-fallback-word { font-size: 32px; color: var(--k-ink); margin-top: 8px; }
+
+/* ---------- Игра: пропиши слово ---------- */
+.k-write-form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.k-write-input {
+  width: 100%; min-height: 64px; border-radius: 20px; border: 3px solid #C9D6F0;
+  background: #FFFFFF; padding: 10px 16px; font-size: 24px; font-weight: 800;
+  text-align: center; color: var(--k-ink);
+}
+.k-write-input:focus { border-color: var(--k-sky); outline: none; box-shadow: 0 0 0 4px rgba(59, 180, 255, .25); }
+.k-write-ok { min-height: 62px; font-size: 21px; }
+
+/* ---------- Итог игры ---------- */
+.k-result { text-align: center; background: #FFFFFF; border: 3px solid #FFFFFF; border-radius: 30px; padding: 22px 16px; box-shadow: 0 12px 28px rgba(31, 36, 64, .10); }
+.k-result-hero { font-size: 84px; line-height: 1.1; }
+.k-result-hero span { display: inline-block; animation: kidBounce 1.2s ease-in-out infinite; }
+.k-result-title { font-size: 30px; font-weight: 900; margin-top: 4px; }
+.k-result-stars { font-size: 40px; font-weight: 900; color: #C98A00; margin: 6px 0; }
+.k-result-bonus { font-weight: 800; color: #0E6B41; background: #E3F9EC; display: inline-block; border-radius: 999px; padding: 6px 16px; margin-bottom: 8px; }
+.k-result-sub { color: var(--k-muted); font-weight: 700; margin-top: 4px; }
+.k-result-new { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.k-new-sticker { background: #FFF4CC; color: #7A5200; border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 15px; border: 2px solid #FFE08A; animation: kidPop .4s ease-out; }
+.k-result-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.k-result-actions .k-big { font-size: 21px; min-height: 62px; }
+
+/* ---------- «Пора отдохнуть» ---------- */
+.k-rest { text-align: center; padding: 12vh 8px 20px; }
+.k-rest-emoji { font-size: 96px; line-height: 1.1; }
+.k-rest h1 { font-size: 32px; margin-top: 10px; }
+.k-rest p { font-size: 19px; font-weight: 700; color: var(--k-muted); margin-top: 8px; }
+.k-rest-stars { display: inline-block; margin-top: 14px; background: #FFF4CC; color: #7A5200; border-radius: 999px; padding: 8px 18px; font-weight: 900; font-size: 20px; border: 2px solid #FFE08A; }
+
+/* ---------- Родительский уголок ---------- */
+.k-parent { font-size: 16px; }
+.k-pcard { background: #FFFFFF; border: 2px solid #E6ECFA; border-radius: 22px; padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 14px rgba(31, 36, 64, .05); }
+.k-pcard .k-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 480px) { .k-pcard .k-stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.k-prow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #EEF2FB; }
+.k-prow:first-of-type { border-top: 0; }
+.k-prow-col { flex-direction: column; align-items: stretch; }
+.k-plabel { font-weight: 700; font-size: 15px; color: var(--k-ink); }
+.k-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-seg-btn { border: 2px solid #DDE6FA; background: #FFFFFF; color: var(--k-ink); border-radius: 999px; min-height: 44px; padding: 0 14px; font-weight: 700; font-size: 14px; }
+.k-seg-btn.is-active { background: var(--k-sky); border-color: var(--k-sky); color: #FFFFFF; }
+.k-name-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.k-name-row .input { flex: 1 1 160px; min-height: 44px; color: var(--k-ink); background: #FFFFFF; border: 2px solid #DDE6FA; border-radius: 12px; padding: 8px 12px; font-size: 16px; }
+.k-week-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid #EEF2FB; font-size: 14px; }
+.k-week-row:first-of-type { border-top: 0; }
+.k-week-row.is-today { font-weight: 800; }
+.k-week-day { color: var(--k-muted); font-weight: 700; }
+.k-week-val { font-variant-numeric: tabular-nums; }
+.k-muted { color: var(--k-muted); font-size: 14px; margin: 6px 0; }
+.k-small { font-size: 13px; }
+.k-words-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.k-word-chip { border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+.k-word-chip.is-good { background: #E3F9EC; color: #0E6B41; }
+.k-word-chip.is-bad { background: #FFE8E4; color: #A33627; }
+
+/* ---------- Анимации ---------- */
+@keyframes kidBounce {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes kidPop {
+  0% { transform: scale(.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-mascot-emoji, .k-result-hero span { animation: none; }
+}
+
+/* ---------- Попап входа, вопрос о возрасте, политика ---------- */
+.welcome-links { display: flex; flex-direction: column; gap: 10px; }
+.age-choice { display: flex; flex-direction: column; gap: 10px; }
+.age-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; text-align: left; border: 2px solid var(--border); background: var(--surface);
+  border-radius: 18px; padding: 14px 16px; min-height: 76px; color: var(--text);
+}
+.age-card:hover { border-color: var(--accent); }
+.age-emoji { font-size: 30px; line-height: 1.1; }
+.privacy-list { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; list-style: disc; }
+.consent-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: var(--fs-sm); color: var(--muted); line-height: 1.4; cursor: pointer;
+}
+.consent-row input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--accent); }

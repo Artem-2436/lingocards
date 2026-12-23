@@ -4,14 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LingoCards — тренажёр английских слов</title>
-  <meta name="description" content="Тренажёр английских слов: карточки, выбор перевода, диктант, пары, озвучка и интервальное повторение.">
+  <meta name="description" content="Тренажёр английских слов: карточки, выбор перевода, диктант, пары, озвучка, интервальное повторение, тесты, лента и чаты.">
   <meta name="theme-color" content="#5B5BF5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LingoCards">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <link rel="stylesheet" href="./assets/css/base.css">
   <link rel="stylesheet" href="./assets/css/layout.css">
   <link rel="stylesheet" href="./assets/css/components.css">
   <link rel="stylesheet" href="./assets/css/v2.css">
   <link rel="stylesheet" href="./assets/css/anim.css">
+  <link rel="stylesheet" href="./assets/css/social.css">
   <script>
     // Ранняя установка темы, чтобы не было вспышки светлого фона
     (function () {
@@ -32,6 +39,9 @@
 
   <header class="topbar">
     <div class="topbar-inner">
+      <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="side-drawer">
+        <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
       <a class="brand" href="#/" aria-label="LingoCards — на главную">
         <img src="./assets/icons/favicon.svg" alt="" width="32" height="32">
         <span class="brand-name">LingoCards</span>
@@ -39,15 +49,36 @@
       <nav class="topnav" aria-label="Основное меню">
         <a href="#/" data-nav="home">🗂️ Наборы</a>
         <a href="#/learn" data-nav="learn">🎓 Обучение</a>
-        <a href="#/tests" data-nav="tests">🧩 Тесты</a>
-        <a href="#/cards" data-nav="cards">🃏 Карточки</a>
-        <a href="#/profile" data-nav="profile">👤 Аккаунт</a>
+        <a href="#/feed" data-nav="feed">📰 Лента</a>
+        <a href="#/messages" data-nav="messages">💬 Сообщения<span class="nav-badge" data-unread hidden>0</span></a>
       </nav>
       <div class="topbar-actions">
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">🌙</button>
       </div>
     </div>
   </header>
+
+  <!-- Выезжающее боковое меню -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="side-drawer" aria-label="Меню разделов" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-title">Меню</span>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Закрыть меню">✕</button>
+    </div>
+    <nav class="drawer-nav" aria-label="Разделы">
+      <a class="drawer-item" href="#/learn" data-nav="learn"><span class="drawer-ico" aria-hidden="true">🎓</span><span class="drawer-label">Обучение</span></a>
+      <a class="drawer-item" href="#/tests" data-nav="tests"><span class="drawer-ico" aria-hidden="true">🧩</span><span class="drawer-label">Тесты</span></a>
+      <a class="drawer-item" href="#/cards" data-nav="cards"><span class="drawer-ico" aria-hidden="true">🃏</span><span class="drawer-label">Карточки</span></a>
+      <a class="drawer-item" href="#/games" data-nav="games"><span class="drawer-ico" aria-hidden="true">🎮</span><span class="drawer-label">Игры</span></a>
+      <a class="drawer-item" href="#/stats" data-nav="stats"><span class="drawer-ico" aria-hidden="true">📊</span><span class="drawer-label">Статистика</span></a>
+      <a class="drawer-item" href="#/settings" data-nav="settings"><span class="drawer-ico" aria-hidden="true">⚙️</span><span class="drawer-label">Настройки</span></a>
+      <a class="drawer-item" href="#/feed" data-nav="feed"><span class="drawer-ico" aria-hidden="true">📰</span><span class="drawer-label">Лента</span></a>
+      <a class="drawer-item" href="#/groups" data-nav="groups"><span class="drawer-ico" aria-hidden="true">👥</span><span class="drawer-label">Группы</span></a>
+      <a class="drawer-item" href="#/messages" data-nav="messages"><span class="drawer-ico" aria-hidden="true">💬</span><span class="drawer-label">Сообщения</span><span class="nav-badge" data-unread hidden>0</span></a>
+      <a class="drawer-item" href="#/profile" data-nav="profile"><span class="drawer-ico" aria-hidden="true">👤</span><span class="drawer-label">Аккаунт</span></a>
+    </nav>
+    <div class="drawer-foot" id="drawer-account"></div>
+  </aside>
 
   <div id="save-banner" class="banner" role="alert" hidden>
     <span id="save-banner-text">Не удалось сохранить прогресс. Сделайте экспорт данных.</span>
@@ -56,11 +87,10 @@
   <main id="main" class="container" tabindex="-1"></main>
 
   <nav class="tabbar" aria-label="Нижнее меню">
-    <a href="#/" data-nav="home"><span class="tab-ico" aria-hidden="true">🗂️</span><span>Наборы</span></a>
-    <a href="#/learn" data-nav="learn"><span class="tab-ico" aria-hidden="true">🎓</span><span>Обучение</span></a>
-    <a href="#/tests" data-nav="tests"><span class="tab-ico" aria-hidden="true">🧩</span><span>Тесты</span></a>
-    <a href="#/cards" data-nav="cards"><span class="tab-ico" aria-hidden="true">🃏</span><span>Карточки</span></a>
-    <a href="#/profile" data-nav="profile"><span class="tab-ico" aria-hidden="true">👤</span><span>Аккаунт</span></a>
+    <a href="#/" data-nav="home"><span class="tab-ico" aria-hidden="true">🏠</span><span>Главная</span></a>
+    <a href="#/learn" data-nav="learn"><span class="tab-ico" aria-hidden="true">🎓</span><span>Учить</span></a>
+    <a href="#/feed" data-nav="feed"><span class="tab-ico" aria-hidden="true">📰</span><span>Лента</span></a>
+    <a href="#/messages" data-nav="messages"><span class="tab-ico" aria-hidden="true">💬</span><span>Чаты</span><span class="nav-badge" data-unread hidden>0</span></a>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -81,9 +111,11 @@
   <script src="./js/extras-learn.js"></script>
   <script src="./js/test-types.js"></script>
   <script src="./js/cloud.js"></script>
+  <script src="./js/extras-social.js"></script>
   <script src="./js/screens/modes/flashcards.js"></script>
   <script src="./js/screens/modes/choice.js"></script>
   <script src="./js/screens/modes/dictation.js"></script>
+  <script src="./js/screens/modes/listen.js"></script>
   <script src="./js/screens/modes/pairs.js"></script>
   <script src="./js/screens/modes/timed.js"></script>
   <script src="./js/screens/home.js"></script>
@@ -100,9 +132,13 @@
   <script src="./js/screens/test-run.js"></script>
   <script src="./js/screens/profile.js"></script>
   <script src="./js/screens/games.js"></script>
+  <script src="./js/screens/feed.js"></script>
+  <script src="./js/screens/groups.js"></script>
+  <script src="./js/screens/messages.js"></script>
   <script src="./js/app-modals.js"></script>
   <script src="./js/app-modals-import.js"></script>
   <script src="./js/app-sessions.js"></script>
+  <script src="./js/app-menu.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

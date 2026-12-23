@@ -1,4 +1,4 @@
-// Прохождение теста: вопросы всех 10 типов, таймер для «Диктанта на время», разбор ошибок.
+// Прохождение теста: вопросы всех типов, таймер для «Диктанта на время», разбор ошибок.
 const screenTestRun = {
   render(root, route) {
     const test = extras.getTest(route.params.id);
@@ -38,6 +38,7 @@ const screenTestRun = {
     function expectedOf(q) {
       if (q.type === 'choice4' || q.type === 'listening') return q.answer;
       if (q.type === 'typing' || q.type === 'timed') return q.word.translation;
+      if (q.type === 'listenwrite') return q.word.term;
       if (q.type === 'transcription') return q.answer;
       if (q.type === 'truefalse') return q.isTrue ? 'Верно' : 'Неверно';
       if (q.type === 'gap' || q.type === 'letters') return q.word.term;
@@ -255,6 +256,13 @@ const screenTestRun = {
         });
         const input = form.querySelector('#tr-input');
         if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+        if (q.type === 'listenwrite' && state.settings.autoSpeak && state.settings.speechEnabled) app.speak(q.word.term);
+      }
+      if (q.type === 'listenwrite') {
+        body.addEventListener('click', e => {
+          const sp = e.target.closest('[data-speak]');
+          if (sp) app.speak(sp.getAttribute('data-speak'), true);
+        });
       }
       if (q.type === 'truefalse') {
         body.addEventListener('click', e => {

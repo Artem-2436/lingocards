@@ -1,6 +1,6 @@
 // LingoCards: простой service worker для офлайн-работы статики.
 // Хеш-роутинг не трогает: все маршруты живут в #/... и приходят тем же index.html.
-const CACHE = 'lingocards-v5';
+const CACHE = 'lingocards-v6';
 const CORE = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const CORE = [
   './assets/css/v2.css',
   './assets/css/anim.css',
   './assets/css/social.css',
+  './assets/css/kids.css',
   './data/builtin-words.js',
   './js/i18n.js',
   './js/storage.js',
@@ -29,6 +30,9 @@ const CORE = [
   './js/test-types.js',
   './js/cloud.js',
   './js/extras-social.js',
+  './js/kids-data.js',
+  './js/kids.js',
+  './js/app-onboarding.js',
   './js/screens/modes/flashcards.js',
   './js/screens/modes/choice.js',
   './js/screens/modes/dictation.js',
@@ -53,6 +57,7 @@ const CORE = [
   './js/screens/feed.js',
   './js/screens/groups.js',
   './js/screens/messages.js',
+  './js/screens/privacy.js',
   './js/app-modals.js',
   './js/app-modals-import.js',
   './js/app-sessions.js',

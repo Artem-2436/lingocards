@@ -21,7 +21,9 @@ const router = (() => {
     { name: 'group', pattern: /^\/group\/([^/]+)\/?$/ },
     { name: 'messages', pattern: /^\/messages\/?$/ },
     { name: 'chat', pattern: /^\/chat\/([^/]+)\/?$/ },
-    { name: 'test-shared', pattern: /^\/test-shared\/([^/]+)\/?$/ }
+    { name: 'test-shared', pattern: /^\/test-shared\/([^/]+)\/?$/ },
+    { name: 'privacy', pattern: /^\/privacy\/?$/ },
+    { name: 'kids', pattern: /^\/kids\/?$/ }
   ];
   const paramNames = {
     set: ['id'],
@@ -61,7 +63,9 @@ const router = (() => {
         const params = {};
         const names = paramNames[r.name] || [];
         names.forEach((n, idx) => {
-          try { params[n] = decodeURIComponent(m[idx + 1]); } catch (e) { params[n] = m[idx + 1]; }
+          const raw = m[idx + 1];
+          if (raw === undefined) return; // необязательный параметр отсутствует (например, /test-edit)
+          try { params[n] = decodeURIComponent(raw); } catch (e) { params[n] = raw; }
         });
         return { name: r.name, path, params, query };
       }
@@ -114,6 +118,8 @@ const router = (() => {
     if (name === 'messages') return '/messages';
     if (name === 'chat') return '/chat/' + encodeURIComponent(p.id);
     if (name === 'test-shared') return '/test-shared/' + encodeURIComponent(p.code || '');
+    if (name === 'privacy') return '/privacy';
+    if (name === 'kids') return '/kids';
     return '/';
   }
 

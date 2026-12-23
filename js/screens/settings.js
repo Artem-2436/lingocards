@@ -1,11 +1,13 @@
 // Экран настроек: озвучка, тема, размер сессии, данные (экспорт/импорт), сброс всего.
 const screenSettings = {
   render(root) {
+    const canSpeak = speech.canSpeak();
     const s = state.settings;
 
     function render() {
       const st = state.settings;
       const can = speech.canSpeak();
+      const age = (typeof onboarding !== 'undefined' && onboarding.ageGroup) ? onboarding.ageGroup() : '';
       root.innerHTML =
         '<div class="page-head">' +
           '<h1>Настройки</h1>' +
@@ -78,6 +80,28 @@ const screenSettings = {
             '<p class="hint">При импорте можно выбрать «Заменить» или «Объединить». Неверный файл не изменит ваши данные.</p>' +
           '</section>' +
 
+          '<section class="card stack" id="set-mode">' +
+            '<h2>Режим</h2>' +
+            '<p class="muted small">Выберите, как вы пользуетесь сайтом. Выбор можно поменять в любой момент.</p>' +
+            '<div class="segmented" role="group" aria-label="Режим" style="width:100%">' +
+              '<button type="button" data-age="child" class="' + (age === 'child' ? 'is-active' : '') + '">🧒 Ребёнок (6–10 лет)</button>' +
+              '<button type="button" data-age="teen" class="' + (age === 'teen' ? 'is-active' : '') + '">🧑 Подросток / взрослый</button>' +
+            '</div>' +
+            '<p class="hint">' + (age === 'child'
+              ? 'Сейчас выбран детский режим: простой экран с героем, игры и награды, без ленты и чатов.'
+              : 'Обычный режим: слова, тесты, лента, группы и чаты.') + '</p>' +
+            '<div class="row">' +
+              '<button type="button" class="btn btn-primary btn-sm" id="open-kids">🧒 Войти в детский режим</button>' +
+            '</div>' +
+            '<p class="hint">Вход и выход из детского режима — по PIN родителя. Всё в детском режиме хранится только в этом браузере.</p>' +
+          '</section>' +
+
+          '<section class="card stack">' +
+            '<h2>Политика конфиденциальности</h2>' +
+            '<p class="muted small">Какие данные хранит сайт, зачем они нужны и кому передаются.</p>' +
+            '<div class="row"><a class="btn btn-secondary btn-sm" href="#/privacy">📄 Открыть политику конфиденциальности</a></div>' +
+          '</section>' +
+
           '<section class="card stack">' +
             '<h2>Сбросить всё</h2>' +
             '<p class="muted small">Удаляет все наборы, прогресс, историю сессий и настройки из этого браузера.</p>' +
@@ -114,6 +138,22 @@ const screenSettings = {
           render();
         });
       });
+      root.querySelectorAll('[data-age]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-age');
+          const apply = () => {
+            if (typeof onboarding !== 'undefined') onboarding.setAgeGroup(val);
+            render();
+          };
+          if (val === 'child') {
+            app.confirm({ title: 'Включить детский режим?', text: 'Откроется простой детский экран с героем и играми. Выйти можно только по PIN родителя.', okText: 'Включить', cancelText: 'Отмена' }).then(ok => { if (ok) apply(); });
+          } else {
+            app.confirm({ title: 'Перейти в обычный режим?', text: 'Детский режим выключится. Его герой, звёзды и наклейки сохранятся в этом браузере.', okText: 'Перейти', cancelText: 'Отмена' }).then(ok => { if (ok) apply(); });
+          }
+        });
+      });
+      const kidsBtn = root.querySelector('#open-kids');
+      if (kidsBtn) kidsBtn.addEventListener('click', () => { if (typeof kids !== 'undefined') kids.requestEnter(); });
       const speechEl = root.querySelector('#set-speech');
       if (speechEl) speechEl.addEventListener('change', () => app.setSetting('speechEnabled', speechEl.checked));
       const autoEl = root.querySelector('#set-autospeak');

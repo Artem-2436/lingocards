@@ -61,6 +61,7 @@ const screenProfile = {
           (isReg ? '<div class="field"><label for="acc-name">Имя (необязательно)</label><input class="input" id="acc-name" maxlength="40" autocomplete="nickname" placeholder="Как вас называть"></div>' : '') +
           '<div class="field"><label for="acc-login">Логин</label><input class="input" id="acc-login" maxlength="40" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Например, artem_2026" required></div>' +
           '<div class="field"><label for="acc-password">Пароль</label><input class="input" id="acc-password" type="password" maxlength="100" autocomplete="' + (isReg ? 'new-password' : 'current-password') + '" placeholder="От 4 символов" required></div>' +
+          '<label class="consent-row"><input type="checkbox" id="acc-consent"><span>Я принимаю <a href="#/privacy" target="_blank" rel="noopener">политику конфиденциальности</a> и согласен(на) на хранение логина, пароля в виде хэша и моих результатов.</span></label>' +
           '<p class="error-text" id="acc-error" hidden></p>' +
           '<button type="submit" class="btn btn-primary btn-big btn-block" id="acc-submit">' + (isReg ? 'Создать аккаунт' : 'Войти') + '</button>' +
         '</form>' +
@@ -139,7 +140,9 @@ const screenProfile = {
 
     function bind() {
       const form = root.querySelector('#acc-form');
-      if (form) form.addEventListener('submit', onSubmit);
+      if (form) {
+        form.addEventListener('submit', onSubmit);
+      }
       const inp = root.querySelector('#acc-login');
       if (inp && !cloud.getState().token) { try { inp.focus({ preventScroll: true }); } catch (e) { /* ok */ } }
       const sync = root.querySelector('#acc-sync');
@@ -161,6 +164,9 @@ const screenProfile = {
       const l = login.trim().toLowerCase();
       if (l.length < 3 || l.length > 40 || !/^[a-z0-9_.@-]+$/.test(l)) { showErr(ERR.bad_login); return; }
       if (password.length < 4) { showErr(ERR.bad_password); return; }
+      const consentEl = root.querySelector('#acc-consent');
+      if (!consentEl || !consentEl.checked) { showErr('Нужно согласие с политикой конфиденциальности.'); return; }
+      if (typeof onboarding !== 'undefined' && onboarding.saveConsent) onboarding.saveConsent(l);
       busy = true;
       if (btn) { btn.disabled = true; btn.textContent = formMode === 'register' ? 'Создаём аккаунт…' : 'Входим…'; }
       const call = formMode === 'register' ? cloud.register(login, password, name) : cloud.login(login, password);

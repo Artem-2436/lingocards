@@ -1,5 +1,4 @@
-// Свой хеш-роутер: #/, #/set/:id, #/train/:setId/:mode, #/result/:sessionId, #/stats, #/settings,
-// #/learn, #/learn/:lessonId, #/tests, #/test-edit/:id, #/test-run/:id, #/test-result/:attemptId, #/cards, #/profile, #/games
+// Свой хеш-роутер: #/, #/set/:id, #/train/:setId/:mode, #/result/:sessionId, #/stats, #/settings
 const router = (() => {
   const routes = [
     { name: 'home', pattern: /^\/?$/ },
@@ -16,7 +15,13 @@ const router = (() => {
     { name: 'test-result', pattern: /^\/test-result\/([^/]+)\/?$/ },
     { name: 'cards', pattern: /^\/cards\/?$/ },
     { name: 'profile', pattern: /^\/profile\/?$/ },
-    { name: 'games', pattern: /^\/games\/?$/ }
+    { name: 'games', pattern: /^\/games\/?$/ },
+    { name: 'feed', pattern: /^\/feed\/?$/ },
+    { name: 'groups', pattern: /^\/groups\/?$/ },
+    { name: 'group', pattern: /^\/group\/([^/]+)\/?$/ },
+    { name: 'messages', pattern: /^\/messages\/?$/ },
+    { name: 'chat', pattern: /^\/chat\/([^/]+)\/?$/ },
+    { name: 'test-shared', pattern: /^\/test-shared\/([^/]+)\/?$/ }
   ];
   const paramNames = {
     set: ['id'],
@@ -25,7 +30,10 @@ const router = (() => {
     lesson: ['lessonId'],
     'test-edit': ['id'],
     'test-run': ['id'],
-    'test-result': ['attemptId']
+    'test-result': ['attemptId'],
+    group: ['id'],
+    chat: ['id'],
+    'test-shared': ['code']
   };
   let handler = null;
 
@@ -53,7 +61,7 @@ const router = (() => {
         const params = {};
         const names = paramNames[r.name] || [];
         names.forEach((n, idx) => {
-          try { params[n] = decodeURIComponent(m[idx + 1] || ''); } catch (e) { params[n] = m[idx + 1] || ''; }
+          try { params[n] = decodeURIComponent(m[idx + 1]); } catch (e) { params[n] = m[idx + 1]; }
         });
         return { name: r.name, path, params, query };
       }
@@ -100,6 +108,12 @@ const router = (() => {
     if (name === 'cards') return '/cards';
     if (name === 'profile') return '/profile';
     if (name === 'games') return '/games';
+    if (name === 'feed') return '/feed';
+    if (name === 'groups') return '/groups';
+    if (name === 'group') return '/group/' + encodeURIComponent(p.id);
+    if (name === 'messages') return '/messages';
+    if (name === 'chat') return '/chat/' + encodeURIComponent(p.id);
+    if (name === 'test-shared') return '/test-shared/' + encodeURIComponent(p.code || '');
     return '/';
   }
 

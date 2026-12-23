@@ -15,6 +15,7 @@ const screenTrain = {
       flashcards: modeFlashcards,
       choice: modeChoice,
       dictation: modeDictation,
+      listen: modeListen,
       mistakes: modeDictation,
       pairs: modePairs,
       timed: modeTimed,

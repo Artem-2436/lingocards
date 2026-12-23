@@ -160,9 +160,15 @@ function updateNav(route) {
   let active = '';
   if (route.name === 'home' || route.name === 'set' || route.name === 'train' || route.name === 'result') active = 'home';
   else if (route.name === 'learn' || route.name === 'lesson') active = 'learn';
-  else if (route.name === 'tests' || route.name === 'test-edit' || route.name === 'test-run' || route.name === 'test-result') active = 'tests';
+  else if (route.name === 'tests' || route.name === 'test-edit' || route.name === 'test-run' || route.name === 'test-result' || route.name === 'test-shared') active = 'tests';
   else if (route.name === 'cards') active = 'cards';
-  else if (route.name === 'profile' || route.name === 'games') active = 'profile';
+  else if (route.name === 'profile') active = 'profile';
+  else if (route.name === 'games') active = 'games';
+  else if (route.name === 'stats') active = 'stats';
+  else if (route.name === 'settings') active = 'settings';
+  else if (route.name === 'feed') active = 'feed';
+  else if (route.name === 'groups' || route.name === 'group') active = 'groups';
+  else if (route.name === 'messages' || route.name === 'chat') active = 'messages';
   document.querySelectorAll('[data-nav]').forEach(el => {
     if (el.getAttribute('data-nav') === active) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -194,7 +200,12 @@ function renderRoute(route) {
     'test-result': typeof screenTests !== 'undefined' ? screenTests : null,
     cards: typeof screenCards !== 'undefined' ? screenCards : null,
     profile: typeof screenProfile !== 'undefined' ? screenProfile : null,
-    games: typeof screenGames !== 'undefined' ? screenGames : null
+    games: typeof screenGames !== 'undefined' ? screenGames : null,
+    feed: typeof screenFeed !== 'undefined' ? screenFeed : null,
+    groups: typeof screenGroups !== 'undefined' ? screenGroups : null,
+    group: typeof screenGroup !== 'undefined' ? screenGroup : null,
+    messages: typeof screenMessages !== 'undefined' ? screenMessages : null,
+    chat: typeof screenChat !== 'undefined' ? screenChat : null
   };
   const screen = map[route.name];
   main.innerHTML = '';
@@ -239,9 +250,11 @@ function init() {
   }
   applySettings();
 
-  // Дополнительные данные (тесты, обучение, карточки, достижения) и облако
+  // Дополнительные данные (тесты, обучение, карточки, достижения), соцфункции и облако
   if (typeof extras !== 'undefined') extras.load();
+  if (typeof social !== 'undefined') social.init();
   if (typeof cloud !== 'undefined') cloud.init();
+  if (typeof appMenu !== 'undefined') appMenu.init();
 
   // Кнопка пропуска к содержанию (не ломает хеш-роутинг)
   const skip = document.getElementById('skip-link');
@@ -271,6 +284,13 @@ function init() {
 
   router.start(route => renderRoute(route));
   renderRoute(router.currentRoute());
+
+  // Простой service worker для офлайн-работы (только на https, хеш-роутинг не трогает)
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) { /* без SW */ }
+    });
+  }
 }
 
 

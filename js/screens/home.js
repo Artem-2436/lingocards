@@ -1,4 +1,4 @@
-// Главная: «Пора повторить», «Продолжить», мои наборы, встроенный набор, быстрые действия.
+// Главная: «Продолжить», мои наборы, встроенный набор, быстрые действия.
 const screenHome = {
   render(root) {
     function userCard(s) {
@@ -112,10 +112,11 @@ const screenHome = {
           '<p class="small">Встроенный набор уже готов к тренировке. Свои слова можно вставить списком.</p>' +
         '</div>';
 
+    const lang = app.langInfo();
     root.innerHTML =
       '<div class="page-head">' +
-        '<h1>Учите английские слова</h1>' +
-        '<p class="page-sub">Карточки, выбор перевода, диктант, пары и повторение ошибок — без регистрации, прогресс хранится в браузере.</p>' +
+        '<h1>Учите ' + app.esc(lang.adj) + ' слова</h1>' +
+        '<p class="page-sub">' + app.esc(lang.flag + ' ' + lang.name) + ' · карточки, выбор перевода, диктант, пары и повторение ошибок. Прогресс хранится в браузере.</p>' +
       '</div>' +
       continueHtml +
       dueHtml +
@@ -126,8 +127,8 @@ const screenHome = {
       '</div>' +
       '<div class="section-head"><h2>Мои наборы</h2>' + (state.sets.length ? '<span class="muted small">' + app.wordsLabel(state.sets.reduce((n, s) => n + s.words.length, 0)) + '</span>' : '') + '</div>' +
       userHtml +
-      '<div class="section-head"><h2>Встроенный набор</h2></div>' +
-      '<div class="grid-sets">' + state.builtinSets.map(builtinCard).join('') + '</div>';
+      '<div class="section-head"><h2>Набор языка: ' + app.esc(lang.name) + '</h2><a class="muted small" href="#/settings">Сменить язык</a></div>' +
+      '<div class="grid-sets">' + app.langSets().map(builtinCard).join('') + '</div>';
 
     function closeMenus(except) {
       root.querySelectorAll('details.menu[open]').forEach(d => { if (d !== except) d.removeAttribute('open'); });
@@ -163,7 +164,7 @@ const screenHome = {
       }
       if (e.target.closest('#btn-import')) { app.openImportModal({}); return; }
       if (e.target.closest('#btn-timed')) {
-        const builtin = state.builtinSets[0];
+        const builtin = app.langSet();
         if (builtin) app.startSession(builtin.id, 'timed');
         return;
       }

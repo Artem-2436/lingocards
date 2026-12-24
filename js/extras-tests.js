@@ -34,37 +34,41 @@ function fromSetWords(set, words, extra) {
   return Object.assign({ sourceSetId: set.id, words: list }, extra || {});
 }
 function templates() {
-  const builtin = state.builtinSets[0];
+  const builtin = app.langSet();
   if (!builtin) return [];
-  const group = id => (builtin.groups || []).find(g => g.id === id);
-  const gSchool = group('g_school') || { words: builtin.words.slice(0, 12) };
-  const gVerbs = group('g_verbs') || { words: builtin.words.slice(-12) };
+  const groups = builtin.groups || [];
+  const g1 = groups[0] || { title: 'Тема 1', words: builtin.words.slice(0, 12) };
+  const g2 = groups[1] || g1;
+  const pairWords = g1.words.concat(g2 !== g1 ? g2.words : []);
+  const withEx = builtin.words.filter(w => w.example && w.example.trim());
+  const mixBlocks = [
+    fromSetWords(builtin, builtin.words, { type: 'listening', count: 6, timeLimit: 0, shuffle: true }),
+    fromSetWords(builtin, builtin.words, { type: 'letters', count: 5, timeLimit: 0, shuffle: true })
+  ];
+  if (withEx.length) mixBlocks.push(fromSetWords(builtin, withEx, { type: 'order', count: 4, timeLimit: 0, shuffle: true }));
+  else mixBlocks.push(fromSetWords(builtin, builtin.words, { type: 'gap', count: 4, timeLimit: 0, shuffle: true }));
+  mixBlocks.push(fromSetWords(builtin, builtin.words, { type: 'transcription', count: 6, timeLimit: 0, shuffle: true }));
+  const pairTitle = 'Диктант: ' + g1.title + (g2 !== g1 ? ' и ' + g2.title.toLowerCase() : '');
   return [
     {
-      id: 'tpl_warmup', icon: '🔥', title: 'Разминка перед диктантом', desc: 'Выбор перевода и верно/неверно по всем 72 словам. 3–5 минут.',
+      id: 'tpl_warmup', icon: '🔥', title: 'Разминка перед диктантом', desc: 'Выбор перевода и верно/неверно по всем словам набора. 3–5 минут.',
       create() {
         return cleanTest({ title: 'Разминка перед диктантом', description: 'Быстрая проверка всех слов перед диктантом', sourceSetId: builtin.id,
           blocks: [fromSetWords(builtin, builtin.words, { type: 'choice4', count: 10, timeLimit: 0, shuffle: true }), fromSetWords(builtin, builtin.words, { type: 'truefalse', count: 6, timeLimit: 0, shuffle: true })] }, { keepId: false });
       }
     },
     {
-      id: 'tpl_school', icon: '🏫', title: 'Диктант: школа и дом', desc: 'Ввод перевода и диктант на время по словам о школе и доме.',
+      id: 'tpl_school', icon: '🏫', title: pairTitle, desc: 'Ввод перевода и диктант на время по первым темам выбранного языка.',
       create() {
-        const words = gSchool.words.concat((group('g_home') || { words: [] }).words);
-        return cleanTest({ title: 'Диктант: школа и дом', description: 'Слова о школе и доме: перевод и скорость', sourceSetId: builtin.id,
-          blocks: [fromSetWords(builtin, words, { type: 'typing', count: 10, timeLimit: 0, shuffle: true }), fromSetWords(builtin, words, { type: 'timed', count: 10, timeLimit: 90, shuffle: true })] }, { keepId: false });
+        return cleanTest({ title: pairTitle, description: 'Слова из первых тем: перевод и скорость', sourceSetId: builtin.id,
+          blocks: [fromSetWords(builtin, pairWords, { type: 'typing', count: 10, timeLimit: 0, shuffle: true }), fromSetWords(builtin, pairWords, { type: 'timed', count: 10, timeLimit: 90, shuffle: true })] }, { keepId: false });
       }
     },
     {
       id: 'tpl_mix', icon: '🎧', title: 'Слушаем и собираем', desc: 'Аудирование, буквы, порядок слов и транскрипция.',
       create() {
-        return cleanTest({ title: 'Слушаем и собираем', description: 'Пять разных заданий на слух, буквы и предложения', sourceSetId: builtin.id,
-          blocks: [
-            fromSetWords(builtin, builtin.words, { type: 'listening', count: 6, timeLimit: 0, shuffle: true }),
-            fromSetWords(builtin, builtin.words, { type: 'letters', count: 5, timeLimit: 0, shuffle: true }),
-            fromSetWords(builtin, gVerbs.words, { type: 'order', count: 4, timeLimit: 0, shuffle: true }),
-            fromSetWords(builtin, builtin.words, { type: 'transcription', count: 6, timeLimit: 0, shuffle: true })
-          ] }, { keepId: false });
+        return cleanTest({ title: 'Слушаем и собираем', description: 'Четыре разных задания на слух, буквы и предложения', sourceSetId: builtin.id,
+          blocks: mixBlocks }, { keepId: false });
       }
     }
   ];

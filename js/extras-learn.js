@@ -15,16 +15,16 @@ const LESSON_META = {
   g_verbs: { icon: '🏃', intro: 'Глаголы действия. К каждому есть пример — прочитайте его вслух.' }
 };
 function lessonDefs() {
-  const builtin = state.builtinSets[0];
+  const builtin = app.langSet();
   if (!builtin) return [];
   const out = [];
   (builtin.groups || []).forEach(g => {
-    const meta = LESSON_META[g.id] || { icon: '📘', intro: 'Короткий урок по словам этой группы.' };
+    const meta = LESSON_META[g.id] || { icon: g.icon || '📘', intro: g.intro || 'Короткий урок по словам этой группы.' };
     out.push({ id: 'les_' + g.id, groupId: g.id, setId: builtin.id, title: g.title, icon: meta.icon, intro: meta.intro, words: g.words });
   });
   const mixed = [];
   (builtin.groups || []).forEach(g => { g.words.slice(0, 2).forEach(w => mixed.push(w)); });
-  if (mixed.length) out.push({ id: 'les_final', groupId: '', setId: builtin.id, title: 'Финальное повторение', icon: '🏁', intro: 'Слова из всех групп вместе. Проверьте себя перед диктантом.', words: mixed });
+  if (mixed.length) out.push({ id: (builtin.lang === 'en' ? 'les_final' : 'les_final_' + builtin.lang), groupId: '', setId: builtin.id, title: 'Финальное повторение', icon: '🏁', intro: 'Слова из всех групп вместе. Проверьте себя перед диктантом.', words: mixed });
   return out;
 }
 function lessonState(id) { return data.learning.lessons[id] || { step: 0, done: false, score: 0, updatedAt: 0 }; }

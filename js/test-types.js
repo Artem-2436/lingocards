@@ -1,17 +1,17 @@
-// 11 типов блоков конструктора тестов: описание и сборка вопросов.
+// 10 типов блоков конструктора тестов: описание и сборка вопросов.
 const testTypes = (() => {
   const defs = {
-    choice4: { icon: '🔤', title: 'Выбор перевода', desc: 'Дано английское слово — выберите перевод из 4 вариантов.', defaultCount: 10 },
-    typing: { icon: '⌨️', title: 'Ввод перевода', desc: 'Дано английское слово — напишите перевод по-русски.', defaultCount: 10 },
+    choice4: { icon: '🔤', title: 'Выбор перевода', desc: 'Дано слово на изучаемом языке — выберите перевод из 4 вариантов.', defaultCount: 10 },
+    typing: { icon: '⌨️', title: 'Ввод перевода', desc: 'Дано слово — напишите перевод по-русски.', defaultCount: 10 },
     listening: { icon: '🎧', title: 'Аудирование', desc: 'Слово звучит — выберите его перевод. Нужна озвучка.', defaultCount: 8 },
-    gap: { icon: '🧩', title: 'Вставь пропуск', desc: 'Вставьте английское слово в предложение (пример из словаря или простая фраза).', defaultCount: 8 },
-    letters: { icon: '🔡', title: 'Собери слово', desc: 'Соберите английское слово из перемешанных букв по переводу.', defaultCount: 8 },
+    gap: { icon: '🧩', title: 'Вставь пропуск', desc: 'Вставьте слово в предложение (пример из словаря или простая фраза).', defaultCount: 8 },
+    letters: { icon: '🔡', title: 'Собери слово', desc: 'Соберите слово из перемешанных букв по переводу.', defaultCount: 8 },
     truefalse: { icon: '⚖️', title: 'Верно или неверно', desc: 'Проверьте, верный ли перевод показан у слова.', defaultCount: 10 },
-    match: { icon: '🔗', title: 'Подбери пару', desc: 'Соедините до 4 английских слов с их переводами. Один вопрос — одна четвёрка слов.', defaultCount: 8 },
-    order: { icon: '🧱', title: 'Расставь слова по порядку', desc: 'Соберите английское предложение из слов (берутся примеры из словаря).', defaultCount: 6 },
+    match: { icon: '🔗', title: 'Подбери пару', desc: 'Соедините до 4 слов с их переводами. Один вопрос — одна четвёрка слов.', defaultCount: 8 },
+    order: { icon: '🧱', title: 'Расставь слова по порядку', desc: 'Соберите предложение из слов (берутся примеры из словаря).', defaultCount: 6 },
     transcription: { icon: '🔊', title: 'Транскрипция', desc: 'Узнайте слово по транскрипции и выберите его из 4 вариантов.', defaultCount: 8 },
-    timed: { icon: '⏱️', title: 'Диктант на время', desc: 'Пишите английские слова по переводу на скорость. Работает ограничение времени блока.', defaultCount: 10 },
-    listenwrite: { icon: '🎧', title: 'Диктант на слух', desc: 'Слово звучит по-английски — напишите его. Слово не показывается, нужна озвучка.', defaultCount: 8 }
+    timed: { icon: '⏱️', title: 'Диктант на время', desc: 'Пишите слова по переводу на скорость. Работает ограничение времени блока.', defaultCount: 10 },
+    listenwrite: { icon: '🎧', title: 'Диктант на слух', desc: 'Слово звучит на изучаемом языке — напишите его. Слово не показывается, нужна озвучка.', defaultCount: 8 }
   };
   const orderList = ['choice4', 'typing', 'listening', 'gap', 'letters', 'truefalse', 'match', 'order', 'transcription', 'timed', 'listenwrite'];
   function has(type) { return Object.prototype.hasOwnProperty.call(defs, type); }
@@ -100,7 +100,7 @@ const testTypes = (() => {
         const opts = srs.shuffle([w.translation].concat(distractors(w, all, pool, 3, 'translation')));
         qs.push({ type: 'listening', word: w, options: opts, answer: w.translation, prompt: w.term });
       } else if (block.type === 'gap') {
-        const parts = splitSentence(w.example, w.term) || { pre: 'I know the word ', post: '.' };
+        const parts = splitSentence(w.example, w.term) || { pre: '', post: '' };
         qs.push({ type: 'gap', word: w, pre: parts.pre, post: parts.post, accept: [norm(w.term)], prompt: w.translation });
       } else if (block.type === 'letters') {
         const letters = String(w.term).replace(/\s+/g, '').split('');

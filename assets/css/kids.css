@@ -201,6 +201,7 @@ body.kids-active { overflow-x: hidden; }
 .k-word-emoji { font-size: 44px; line-height: 1; flex: 0 0 auto; width: 54px; text-align: center; }
 .k-word-term { font-size: 24px; font-weight: 900; }
 .k-word-tr { font-size: 18px; font-weight: 700; color: var(--kh, #FF8A3D); }
+.k-word-phon { font-size: 14px; color: var(--muted); }
 .k-word-phrase { font-size: 14px; color: var(--k-muted); font-weight: 600; margin-top: 2px; }
 
 /* ---------- Кнопка озвучки ---------- */

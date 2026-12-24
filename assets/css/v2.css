@@ -1,4 +1,5 @@
 /* LingoCards v2: обучение, тесты, карточки, аккаунт, игры */
+/* ===== LingoCards v2: обучение, тесты, карточки, аккаунт, игры ===== */
 .plan-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: var(--fs-sm); }
 .lesson-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: inherit; text-decoration: none; min-height: 56px; }
 .lesson-card:hover { text-decoration: none; box-shadow: var(--shadow-2); }
@@ -64,3 +65,9 @@
 @media (min-width: 480px) { .hang-keys { grid-template-columns: repeat(13, minmax(0, 1fr)); } }
 .hang-key { min-width: 0; padding: 6px 2px; font-size: var(--fs-sm); }
 .timer.is-bad { color: var(--danger); }
+.lang-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .lang-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lang-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.lang-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.lang-btn.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.lang-flag { font-size: 20px; line-height: 1; flex: none; }

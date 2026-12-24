@@ -3,6 +3,9 @@ const kidsViews = (api) => {
   const D = KIDS_DATA;
   const GAME_WORDS = 6;
   const esc = api.esc;
+  function isLetter(ch) {
+    try { return /[\p{L}\p{N}]/u.test(ch); } catch (e) { return /[A-Za-z0-9]/.test(ch); }
+  }
 
   function topBar(backLabel, backAct, title) {
     return '<div class="k-topbar">' +
@@ -71,7 +74,7 @@ const kidsViews = (api) => {
     return '<div class="k-sub">' +
       topBar('Домой', 'home', 'Игры') +
       '<div class="k-theme-scroll" role="group" aria-label="Тема">' +
-        D.themes.map(t =>
+        api.themes().map(t =>
           '<button type="button" class="k-theme-chip' + (t.id === api.playTheme ? ' is-active' : '') + '" data-kact="pick-theme" data-theme="' + t.id + '">' +
             '<span aria-hidden="true">' + t.icon + '</span> ' + esc(t.title) + '</button>'
         ).join('') +
@@ -96,7 +99,7 @@ const kidsViews = (api) => {
         topBar('Домой', 'home', 'Мои слова') +
         '<p class="k-section-note">Выбери тему. В каждой теме 10 слов с картинкой, озвучкой и фразой.</p>' +
         '<div class="k-theme-grid">' +
-          D.themes.map(t =>
+          api.themes().map(t =>
             '<button type="button" class="k-theme-card" data-kact="open-theme" data-theme="' + t.id + '">' +
               '<span class="k-theme-ico" aria-hidden="true">' + t.icon + '</span>' +
               '<span class="k-theme-name">' + esc(t.title) + '</span>' +
@@ -116,6 +119,7 @@ const kidsViews = (api) => {
             '<span class="k-word-emoji" aria-hidden="true">' + w.emoji + '</span>' +
             '<div class="grow">' +
               '<div class="k-word-term">' + esc(w.term) + '</div>' +
+              (w.transcription ? '<div class="k-word-phon">' + esc(w.transcription) + '</div>' : '') +
               '<div class="k-word-tr">' + esc(w.translation) + '</div>' +
               '<div class="k-word-phrase">' + esc(w.phrase) + '</div>' +
             '</div>' +
@@ -363,10 +367,11 @@ const kidsViews = (api) => {
         msgHtml();
     } else if (api.game.type === 'write') {
       const q = api.game.q;
-      const lettersN = q.term.replace(/[^a-z]/gi, '').length;
+      const termChars = Array.from(String(q.term || ''));
+      const lettersN = termChars.filter(isLetter).length;
       const hintOn = api.K.difficulty === 'easy' || api.game.hint >= 1;
-      const mask = q.term.split('').map((ch, i) => {
-        if (!/[a-z]/i.test(ch)) return ch;
+      const mask = termChars.map((ch, i) => {
+        if (!isLetter(ch)) return ch;
         if (i === 0 && hintOn) return ch;
         return '_';
       }).join(' ');
@@ -378,7 +383,7 @@ const kidsViews = (api) => {
           '<button type="button" class="k-hear-btn k-hear-small" data-kact="hear" aria-label="Прослушать слово">🔊</button>' +
         '</div>' +
         '<form id="k-write-form" class="k-write-form" autocomplete="off" novalidate>' +
-          '<input id="k-write-input" class="k-write-input" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Напиши слово по-английски" aria-label="Напиши слово по-английски"' + (api.game.locked ? ' disabled' : '') + '>' +
+          '<input id="k-write-input" class="k-write-input" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Напиши слово ' + esc(app.langInfo().how) + '" aria-label="Напиши слово ' + esc(app.langInfo().how) + '"' + (api.game.locked ? ' disabled' : '') + '>' +
           '<button type="submit" class="k-big k-big-play k-write-ok"' + (api.game.locked ? ' disabled' : '') + '>Проверить</button>' +
         '</form>' +
         (api.game.lastTry ? '<div class="k-msg">Ты написал(а): «' + esc(api.game.lastTry) + '». Попробуй ещё 💛</div>' : '') +

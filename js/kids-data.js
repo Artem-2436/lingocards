@@ -180,3 +180,31 @@ const KIDS_DATA = {
     { id: 'write', icon: '✍️', title: 'Пропиши слово', desc: 'Напиши слово по буквам' }
   ]
 };
+
+// Темы детского режима для выбранного языка:
+// для английского — готовые темы KIDS_DATA, для остальных — темы встроенного набора языка.
+const KIDS_EN_THEMES = KIDS_DATA.themes;
+Object.defineProperty(KIDS_DATA, 'themes', {
+  configurable: true,
+  get() {
+    const lang = (typeof app !== 'undefined' && app.langInfo) ? app.langInfo().id : 'en';
+    return kidsThemesFor(lang);
+  }
+});
+function kidsThemesFor(lang) {
+  if (!lang || lang === 'en') return KIDS_EN_THEMES;
+  const set = (typeof app !== 'undefined' && app.langSet) ? app.langSet(lang) : null;
+  if (!set || !set.groups || !set.groups.length) return KIDS_EN_THEMES;
+  return set.groups.map(g => ({
+    id: g.id,
+    title: g.title,
+    icon: g.icon || '📘',
+    words: (g.words || []).map(w => ({
+      emoji: w.emoji || '📘',
+      term: w.term,
+      translation: w.translation,
+      transcription: w.transcription || '',
+      phrase: w.example || ''
+    }))
+  }));
+}

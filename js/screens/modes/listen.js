@@ -1,4 +1,4 @@
-// Режим «Диктант на слух»: сайт читает слово или фразу вслух (en-US), слово не показывается.
+// Режим «Диктант на слух»: сайт читает слово или фразу вслух на языке обучения, слово не показывается.
 const modeListen = {
   mount(ctx) {
     const { root, words, session } = ctx;
@@ -54,7 +54,7 @@ const modeListen = {
       if (phase === 'answer') {
         body =
           '<form class="dict-form" id="listen-form" autocomplete="off" novalidate>' +
-            '<label class="sr-only" for="listen-input">Напишите слово или фразу по-английски</label>' +
+            '<label class="sr-only" for="listen-input">Напишите слово или фразу на изучаемом языке</label>' +
             '<input class="input dict-input" id="listen-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Напишите, что слышите" value="">' +
             '<button type="submit" class="btn btn-primary btn-big btn-block">Проверить</button>' +
           '</form>' +

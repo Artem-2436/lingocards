@@ -45,8 +45,8 @@ const modeDictation = {
       if (phase === 'answer') {
         body =
           '<form class="dict-form" id="dict-form" autocomplete="off" novalidate>' +
-            '<label class="sr-only" for="dict-input">Введите слово по-английски</label>' +
-            '<input class="input dict-input" id="dict-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Напишите слово по-английски" value="">' +
+            '<label class="sr-only" for="dict-input">Введите слово на изучаемом языке</label>' +
+            '<input class="input dict-input" id="dict-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Напишите слово на изучаемом языке" value="">' +
             '<button type="submit" class="btn btn-primary btn-big btn-block">Проверить</button>' +
           '</form>' +
           '<div id="dict-feedback" aria-live="polite"></div>';

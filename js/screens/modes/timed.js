@@ -8,6 +8,7 @@ const modeTimed = {
     }
     let tick = null;
     let finished = false;
+    let builtFor = -1;
 
     function normalize(s) {
       return String(s || '').trim().toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ');
@@ -27,6 +28,7 @@ const modeTimed = {
     function render(focusInput) {
       const w = currentWord();
       if (!w) return;
+      builtFor = session.index;
       ctx.counter(session.index + 1, words.length);
       ctx.progress(session.index / words.length);
       root.innerHTML =
@@ -40,7 +42,7 @@ const modeTimed = {
             '<button type="button" class="speak-btn" data-speak aria-label="Произнести слово">🔊</button>' +
           '</div>' +
           '<form class="dict-form" id="timed-form" autocomplete="off" novalidate>' +
-            '<label class="sr-only" for="timed-input">Введите слово по-английски и нажмите Enter</label>' +
+            '<label class="sr-only" for="timed-input">Введите слово и нажмите Enter</label>' +
             '<input class="input dict-input" id="timed-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Слово и Enter" value="">' +
             '<button type="submit" class="btn btn-primary btn-big btn-block">Дальше →</button>' +
           '</form>' +

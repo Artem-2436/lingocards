@@ -112,19 +112,40 @@ function toggleTheme() {
 function applySettings() {
   speech.setEnabled(state.settings.speechEnabled !== false);
   speech.setRate(state.settings.rate);
+  if (speech.setLang) speech.setLang(state.settings.learnLang || 'en');
   applyTheme();
 }
 function setSetting(key, value) {
   state.settings[key] = value;
   if (key === 'speechEnabled') speech.setEnabled(!!value);
   if (key === 'rate') speech.setRate(value);
+  if (key === 'learnLang' && speech.setLang) speech.setLang(value);
   if (key === 'theme') applyTheme();
   storage.saveSettings(state.settings);
 }
 
+/* ---------- Язык обучения ---------- */
+function learnLang() { return (state.settings && state.settings.learnLang) || 'en'; }
+function langInfo(id) {
+  const list = Array.isArray(window.LINGO_LANGS) ? window.LINGO_LANGS : [];
+  const key = id || learnLang();
+  return list.find(x => x.id === key) || list[0] || {
+    id: 'en', flag: '🇬🇧', name: 'Английский', adj: 'английские', how: 'по-английски', bcp47: 'en-US'
+  };
+}
+function langSets(lang) {
+  const key = lang || learnLang();
+  const own = state.builtinSets.filter(s => (s.lang || 'en') === key);
+  if (own.length) return own;
+  return state.builtinSets.filter(s => (s.lang || 'en') === 'en');
+}
+function langSet(lang) { return langSets(lang)[0] || state.builtinSets[0] || null; }
+
 /* ---------- Доступ к наборам и прогрессу ---------- */
-function allSets() { return state.builtinSets.concat(state.sets); }
-function getSet(id) { return allSets().find(s => s.id === id) || null; }
+// В списки для тренировок попадают встроенные наборы выбранного языка и свои наборы.
+// getSet ищет по всем встроенным наборам, чтобы старые ссылки и прогресс не ломались.
+function allSets() { return langSets().concat(state.sets); }
+function getSet(id) { return state.builtinSets.concat(state.sets).find(s => s.id === id) || null; }
 function getProgress(setId, term) { return srs.get(state.progress, setId, term); }
 function wordStatus(setId, term) { return srs.status(getProgress(setId, term)); }
 function statusLabel(st) { return i18n.t('status.' + st); }
@@ -324,6 +345,7 @@ const app = {
     init, esc, plural, wordsLabel, fmtDate, fmtDateTime, fmtClock, fmtElapsed, modeName,
     toast, showBanner, hideBanner, speak, applyTheme, toggleTheme, applySettings, setSetting, resolvedTheme,
     allSets, getSet, getProgress, wordStatus, statusLabel, setInfo, resolveSetWords, allWordsPool,
+    learnLang, langInfo, langSets, langSet,
     startSession, ensureSession, recordAnswer, finishSession, exitSession, discardCurrent, deleteSet,
     confirm: confirmDialog, promptSet, openModal, openImportModal, openJsonImportModal, openJsonTextModal, applyImport,
     renderRoute, refresh

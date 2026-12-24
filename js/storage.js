@@ -19,7 +19,8 @@ const storage = (() => {
     sessionSize: 20,
     shuffle: true,
     autoNext: true,
-    teacherMode: false
+    teacherMode: false,
+    learnLang: 'en'
   };
 
   // Безопасное чтение: любая ошибка возвращает запасное значение

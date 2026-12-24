@@ -1,228 +1,133 @@
-// Экран настроек: озвучка, тема, размер сессии, данные (экспорт/импорт), сброс всего.
+// Настройки: озвучка, темп, тема, размер сессии, перемешивание, авто-переход, режим учителя, данные, о приложении.
 const screenSettings = {
   render(root) {
-    const canSpeak = speech.canSpeak();
-    const s = state.settings;
-
-    function render() {
-      const st = state.settings;
-      const can = speech.canSpeak();
-      const age = (typeof onboarding !== 'undefined' && onboarding.ageGroup) ? onboarding.ageGroup() : '';
+    function paint() {
+      const s = state.settings;
+      const canSpeak = speech.canSpeak();
       root.innerHTML =
-        '<div class="page-head">' +
-          '<h1>Настройки</h1>' +
-          '<p class="page-sub">Озвучка, тема, размер сессии и резервные копии данных.</p>' +
-        '</div>' +
-        '<div class="stack" style="max-width:760px">' +
+        '<section class="stack" aria-label="Настройки">' +
+          '<div class="row"><div><div class="section-title" style="margin:0">⚙️ Настройки</div><div class="small muted">Всё хранится на этом устройстве</div></div></div>' +
 
-          '<section class="card">' +
-            '<h2 style="margin-bottom:4px">Озвучка</h2>' +
-            (!can ? '<p class="hint" style="margin:6px 0 10px">' + app.esc(i18n.t('msg.noSpeech')) + '</p>' : '<p class="hint" style="margin:6px 0 10px">Используется системный голос браузера (Web Speech API), без интернета и ключей.</p>') +
-            '<div class="setting-row">' +
-              '<div class="setting-info"><div class="setting-title">Озвучка слов</div><div class="setting-desc">Кнопки 🔊 произносят английские слова</div></div>' +
-              '<div class="setting-control"><label class="switch"><input type="checkbox" id="set-speech"' + (st.speechEnabled ? ' checked' : '') + (can ? '' : ' disabled') + '><span class="switch-track"></span><span class="sr-only">Озвучка слов</span></label></div>' +
-            '</div>' +
-            '<div class="setting-row">' +
-              '<div class="setting-info"><div class="setting-title">Скорость речи: <span id="rate-val">' + Number(st.rate).toFixed(2) + '</span></div><div class="setting-desc">От 0.6 до 1.2. По умолчанию 0.9</div></div>' +
-              '<div class="setting-control"><input class="range" type="range" id="set-rate" min="0.6" max="1.2" step="0.05" value="' + Number(st.rate) + '" aria-label="Скорость речи"' + (can ? '' : ' disabled') + '></div>' +
-            '</div>' +
-            '<div class="setting-row">' +
-              '<div class="setting-info"><div class="setting-title">Автоозвучка ответа</div><div class="setting-desc">Диктант сам произносит слово после верного ответа</div></div>' +
-              '<div class="setting-control"><label class="switch"><input type="checkbox" id="set-autospeak"' + (st.autoSpeak ? ' checked' : '') + (can ? '' : ' disabled') + '><span class="switch-track"></span><span class="sr-only">Автоозвучка ответа</span></label></div>' +
-            '</div>' +
-            '<div class="row" style="margin-top:10px">' +
-              '<button type="button" class="btn btn-secondary btn-sm" id="test-voice"' + (can ? '' : ' disabled') + '>🔊 Проверить голос</button>' +
-            '</div>' +
-          '</section>' +
+          '<div class="card stack">' +
+            '<div class="card-title">Озвучка</div>' +
+            '<label class="row-between"><span>Озвучивать слова</span>' +
+              '<input type="checkbox" id="set-speech" class="switch" ' + (s.speechEnabled ? 'checked' : '') + '></label>' +
+            '<div class="small muted">' + (canSpeak ? 'Голос устройства доступен. На разных устройствах голоса отличаются.' : 'В этом браузере нет озвучки. Включите её в настройках устройства или откройте сайт в Chrome / Safari.') + '</div>' +
+            '<label class="field"><span>Скорость речи: <b id="rate-val">' + Number(s.rate).toFixed(2) + '</b>×</span>' +
+              '<input type="range" id="set-rate" min="0.5" max="1.5" step="0.05" value="' + Number(s.rate) + '"></label>' +
+            '<label class="row-between"><span>Автоматически озвучивать на слух</span>' +
+              '<input type="checkbox" id="set-autospeak" class="switch" ' + (s.autoSpeak ? 'checked' : '') + '></label>' +
+          '</div>' +
 
-          '<section class="card">' +
-            '<h2 style="margin-bottom:10px">Тема</h2>' +
-            '<div class="segmented" role="group" aria-label="Тема оформления" style="width:100%">' +
-              '<button type="button" data-theme="light" class="' + (st.theme === 'light' ? 'is-active' : '') + '">☀️ Светлая</button>' +
-              '<button type="button" data-theme="dark" class="' + (st.theme === 'dark' ? 'is-active' : '') + '">🌙 Тёмная</button>' +
-              '<button type="button" data-theme="system" class="' + (st.theme === 'system' ? 'is-active' : '') + '">⚙️ Как в системе</button>' +
+          '<div class="card stack">' +
+            '<div class="card-title">Интерфейс и тренировка</div>' +
+            '<label class="field"><span>Тема</span>' +
+              '<select id="set-theme">' +
+                '<option value="system"' + (s.theme === 'system' ? ' selected' : '') + '>Как в системе</option>' +
+                '<option value="light"' + (s.theme === 'light' ? ' selected' : '') + '>Светлая</option>' +
+                '<option value="dark"' + (s.theme === 'dark' ? ' selected' : '') + '>Тёмная</option>' +
+              '</select></label>' +
+            '<label class="field"><span>Слов за тренировку</span>' +
+              '<select id="set-size">' +
+                '<option value="10"' + (Number(s.sessionSize) === 10 ? ' selected' : '') + '>10</option>' +
+                '<option value="20"' + (Number(s.sessionSize) === 20 ? ' selected' : '') + '>20</option>' +
+                '<option value="0"' + (Number(s.sessionSize) === 0 ? ' selected' : '') + '>Все слова набора</option>' +
+              '</select></label>' +
+            '<label class="row-between"><span>Перемешивать слова</span>' +
+              '<input type="checkbox" id="set-shuffle" class="switch" ' + (s.shuffle !== false ? 'checked' : '') + '></label>' +
+            '<label class="row-between"><span>Автоматически переходить дальше</span>' +
+              '<input type="checkbox" id="set-autonext" class="switch" ' + (s.autoNext !== false ? 'checked' : '') + '></label>' +
+          '</div>' +
+
+          '<div class="card stack" id="teacher-card">' +
+            '<div class="card-title">🏫 Режим учителя</div>' +
+            '<label class="row-between"><span>Я учитель</span>' +
+              '<input type="checkbox" id="set-teacher" class="switch" ' + (s.teacherMode ? 'checked' : '') + '></label>' +
+            '<div class="small muted">Режим учителя открывает раздел «Класс»: комнаты, задания и результаты учеников. Включите, если вы преподаватель и хотите вести классы. Переключатель действует только на этом устройстве.</div>' +
+            (s.teacherMode ? '<a class="btn btn-secondary" href="#/class">Открыть раздел «Класс»</a>' : '') +
+          '</div>' +
+
+          '<div class="card stack">' +
+            '<div class="card-title">Данные</div>' +
+            '<div class="row wrap">' +
+              '<button type="button" class="btn btn-secondary" id="set-export">Экспорт</button>' +
+              '<button type="button" class="btn btn-secondary" id="set-import">Импорт</button>' +
+              '<button type="button" class="btn btn-secondary" id="set-json-import">Вставить JSON</button>' +
             '</div>' +
-          '</section>' +
+            '<button type="button" class="btn btn-primary" id="set-reset">Сбросить весь прогресс</button>' +
+          '</div>' +
 
-          '<section class="card">' +
-            '<h2 style="margin-bottom:10px">Тренировка</h2>' +
-            '<div class="setting-row">' +
-              '<div class="setting-info"><div class="setting-title">Размер сессии</div><div class="setting-desc">Сколько слов брать за одну тренировку</div></div>' +
-              '<div class="setting-control"><div class="segmented" role="group" aria-label="Размер сессии">' +
-                '<button type="button" data-size="10" class="' + (Number(st.sessionSize) === 10 ? 'is-active' : '') + '">10</button>' +
-                '<button type="button" data-size="20" class="' + (Number(st.sessionSize) === 20 ? 'is-active' : '') + '">20</button>' +
-                '<button type="button" data-size="0" class="' + (Number(st.sessionSize) === 0 ? 'is-active' : '') + '">Все</button>' +
-              '</div></div>' +
-            '</div>' +
-            '<div class="setting-row">' +
-              '<div class="setting-info"><div class="setting-title">Перемешивать слова</div><div class="setting-desc">Случайный порядок слов в начале сессии</div></div>' +
-              '<div class="setting-control"><label class="switch"><input type="checkbox" id="set-shuffle"' + (st.shuffle !== false ? ' checked' : '') + '><span class="switch-track"></span><span class="sr-only">Перемешивать слова</span></label></div>' +
-            '</div>' +
-            '<div class="setting-row">' +
-              '<div class="setting-info"><div class="setting-title">Автопереход</div><div class="setting-desc">Выбор перевода и диктант сами переходят дальше после верного ответа</div></div>' +
-              '<div class="setting-control"><label class="switch"><input type="checkbox" id="set-autonext"' + (st.autoNext !== false ? ' checked' : '') + '><span class="switch-track"></span><span class="sr-only">Автопереход</span></label></div>' +
-            '</div>' +
-          '</section>' +
+          '<div class="card stack">' +
+            '<div class="card-title">О приложении</div>' +
+            '<p class="small">LingoCards — тренажёр английских слов. Работает офлайн после первого открытия, данные не уходят на сервер без вашего действия.</p>' +
+            '<div class="row wrap"><a class="btn btn-secondary" href="#/privacy">Политика конфиденциальности</a></div>' +
+            '<button type="button" class="btn btn-secondary" id="set-help">Как пользоваться</button>' +
+          '</div>' +
+        '</section>';
 
-          '<section class="card stack">' +
-            '<h2>Данные</h2>' +
-            '<p class="muted small">Прогресс хранится только в этом браузере. Сделайте экспорт, чтобы перенести его на другое устройство.</p>' +
-            '<div class="row">' +
-              '<button type="button" class="btn btn-secondary btn-sm" id="exp-sets">⬇️ Экспорт наборов</button>' +
-              '<button type="button" class="btn btn-secondary btn-sm" id="exp-progress">⬇️ Экспорт прогресса</button>' +
-              '<button type="button" class="btn btn-secondary btn-sm" id="exp-all">⬇️ Экспорт всего</button>' +
-            '</div>' +
-            '<div class="row">' +
-              '<input type="file" id="import-file" accept=".json,application/json" class="sr-only">' +
-              '<label class="btn btn-secondary btn-sm" for="import-file">📂 Импорт из файла</label>' +
-              '<button type="button" class="btn btn-secondary btn-sm" id="import-text">📝 Импорт из текста JSON</button>' +
-            '</div>' +
-            '<p class="hint">При импорте можно выбрать «Заменить» или «Объединить». Неверный файл не изменит ваши данные.</p>' +
-          '</section>' +
-
-          '<section class="card stack" id="set-mode">' +
-            '<h2>Режим</h2>' +
-            '<p class="muted small">Выберите, как вы пользуетесь сайтом. Выбор можно поменять в любой момент.</p>' +
-            '<div class="segmented" role="group" aria-label="Режим" style="width:100%">' +
-              '<button type="button" data-age="child" class="' + (age === 'child' ? 'is-active' : '') + '">🧒 Ребёнок (6–10 лет)</button>' +
-              '<button type="button" data-age="teen" class="' + (age === 'teen' ? 'is-active' : '') + '">🧑 Подросток / взрослый</button>' +
-            '</div>' +
-            '<p class="hint">' + (age === 'child'
-              ? 'Сейчас выбран детский режим: простой экран с героем, игры и награды, без ленты и чатов.'
-              : 'Обычный режим: слова, тесты, лента, группы и чаты.') + '</p>' +
-            '<div class="row">' +
-              '<button type="button" class="btn btn-primary btn-sm" id="open-kids">🧒 Войти в детский режим</button>' +
-            '</div>' +
-            '<p class="hint">Вход и выход из детского режима — по PIN родителя. Всё в детском режиме хранится только в этом браузере.</p>' +
-          '</section>' +
-
-          '<section class="card stack">' +
-            '<h2>Политика конфиденциальности</h2>' +
-            '<p class="muted small">Какие данные хранит сайт, зачем они нужны и кому передаются.</p>' +
-            '<div class="row"><a class="btn btn-secondary btn-sm" href="#/privacy">📄 Открыть политику конфиденциальности</a></div>' +
-          '</section>' +
-
-          '<section class="card stack">' +
-            '<h2>Сбросить всё</h2>' +
-            '<p class="muted small">Удаляет все наборы, прогресс, историю сессий и настройки из этого браузера.</p>' +
-            '<div><button type="button" class="btn btn-danger" id="reset-all">Сбросить всё</button></div>' +
-          '</section>' +
-
-          '<section class="card small muted">' +
-            '<div><b>LingoCards</b> · версия 1.0</div>' +
-            '<div>Исходный код: <a href="https://github.com/Artem-2436/lingocards" target="_blank" rel="noopener noreferrer">github.com/Artem-2436/lingocards</a></div>' +
-          '</section>' +
-
-        '</div>';
-
-      bind();
-    }
-
-    function exportPayload(kind) {
-      const base = { schemaVersion: 1, exportedAt: new Date().toISOString(), kind };
-      if (kind === 'sets') return Object.assign(base, { sets: state.sets });
-      if (kind === 'progress') return Object.assign(base, { progress: state.progress, stats: state.stats });
-      return Object.assign(base, { sets: state.sets, progress: state.progress, stats: state.stats, settings: state.settings });
-    }
-
-    function bind() {
-      root.querySelectorAll('[data-theme]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          app.setSetting('theme', btn.getAttribute('data-theme'));
-          render();
-        });
+      root.querySelector('#set-speech').addEventListener('change', e => {
+        app.setSetting('speechEnabled', e.target.checked);
+        if (e.target.checked && !speech.canSpeak()) app.toast(i18n.t('msg.noSpeech'));
       });
-      root.querySelectorAll('[data-size]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          app.setSetting('sessionSize', Number(btn.getAttribute('data-size')));
-          render();
-        });
+      root.querySelector('#set-rate').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        root.querySelector('#rate-val').textContent = v.toFixed(2);
+        app.setSetting('rate', v);
       });
-      root.querySelectorAll('[data-age]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const val = btn.getAttribute('data-age');
-          const apply = () => {
-            if (typeof onboarding !== 'undefined') onboarding.setAgeGroup(val);
-            render();
-          };
-          if (val === 'child') {
-            app.confirm({ title: 'Включить детский режим?', text: 'Откроется простой детский экран с героем и играми. Выйти можно только по PIN родителя.', okText: 'Включить', cancelText: 'Отмена' }).then(ok => { if (ok) apply(); });
-          } else {
-            app.confirm({ title: 'Перейти в обычный режим?', text: 'Детский режим выключится. Его герой, звёзды и наклейки сохранятся в этом браузере.', okText: 'Перейти', cancelText: 'Отмена' }).then(ok => { if (ok) apply(); });
-          }
-        });
-      });
-      const kidsBtn = root.querySelector('#open-kids');
-      if (kidsBtn) kidsBtn.addEventListener('click', () => { if (typeof kids !== 'undefined') kids.requestEnter(); });
-      const speechEl = root.querySelector('#set-speech');
-      if (speechEl) speechEl.addEventListener('change', () => app.setSetting('speechEnabled', speechEl.checked));
-      const autoEl = root.querySelector('#set-autospeak');
-      if (autoEl) autoEl.addEventListener('change', () => app.setSetting('autoSpeak', autoEl.checked));
-      const shuffleEl = root.querySelector('#set-shuffle');
-      if (shuffleEl) shuffleEl.addEventListener('change', () => app.setSetting('shuffle', shuffleEl.checked));
-      const autoNextEl = root.querySelector('#set-autonext');
-      if (autoNextEl) autoNextEl.addEventListener('change', () => app.setSetting('autoNext', autoNextEl.checked));
-      const rateEl = root.querySelector('#set-rate');
-      if (rateEl) {
-        rateEl.addEventListener('input', () => {
-          const val = Number(rateEl.value);
-          app.setSetting('rate', val);
-          const lbl = root.querySelector('#rate-val');
-          if (lbl) lbl.textContent = val.toFixed(2);
-        });
-      }
-      const testBtn = root.querySelector('#test-voice');
-      if (testBtn) {
-        testBtn.addEventListener('click', () => {
-          if (!speech.canSpeak()) { app.toast(i18n.t('msg.noSpeech')); return; }
-          if (!state.settings.speechEnabled) app.setSetting('speechEnabled', true);
-          speech.speak('Hello! This is a voice test. Good luck with your dictation!');
-        });
-      }
-      root.querySelector('#exp-sets').addEventListener('click', () => {
-        storage.exportJson(exportPayload('sets'), 'lexi-sets-' + storage.todayStr() + '.json');
-        app.toast('Файл сохранён');
-      });
-      root.querySelector('#exp-progress').addEventListener('click', () => {
-        storage.exportJson(exportPayload('progress'), 'lexi-progress-' + storage.todayStr() + '.json');
-        app.toast('Файл сохранён');
-      });
-      root.querySelector('#exp-all').addEventListener('click', () => {
-        storage.exportJson(exportPayload('all'), 'lexi-all-' + storage.todayStr() + '.json');
-        app.toast('Файл сохранён');
-      });
-      const fileEl = root.querySelector('#import-file');
-      fileEl.addEventListener('change', () => {
-        const file = fileEl.files && fileEl.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const text = String(reader.result || '');
-          fileEl.value = '';
-          app.openJsonImportModal(text);
-        };
-        reader.onerror = () => {
-          fileEl.value = '';
-          app.toast(i18n.t('msg.badImport'), 3500);
-        };
-        try {
-          reader.readAsText(file);
-        } catch (e) {
-          fileEl.value = '';
-          app.toast(i18n.t('msg.badImport'), 3500);
-        }
-      });
-      root.querySelector('#import-text').addEventListener('click', () => app.openJsonTextModal());
-      root.querySelector('#reset-all').addEventListener('click', () => {
+      root.querySelector('#set-autospeak').addEventListener('change', e => app.setSetting('autoSpeak', e.target.checked));
+      root.querySelector('#set-theme').addEventListener('change', e => app.setSetting('theme', e.target.value));
+      root.querySelector('#set-size').addEventListener('change', e => app.setSetting('sessionSize', Number(e.target.value)));
+      root.querySelector('#set-shuffle').addEventListener('change', e => app.setSetting('shuffle', e.target.checked));
+      root.querySelector('#set-autonext').addEventListener('change', e => app.setSetting('autoNext', e.target.checked));
+
+      // Режим учителя: переключатель с подтверждением
+      root.querySelector('#set-teacher').addEventListener('change', e => {
+        const cb = e.target;
+        const want = cb.checked;
+        cb.checked = !!state.settings.teacherMode;
+        if (want === !!state.settings.teacherMode) return;
         app.confirm({
-          title: 'Сбросить всё?',
-          text: 'Будут удалены все наборы, прогресс, история сессий и настройки. Это действие нельзя отменить.',
-          okText: 'Сбросить всё',
-          danger: true,
-          inputWord: 'удалить'
+          title: want ? 'Включить режим учителя?' : 'Выключить режим учителя?',
+          text: want
+            ? 'В разделе «Класс» вы сможете создавать комнаты классов, давать задания и смотреть результаты учеников.'
+            : 'Раздел «Класс» останется доступным, но формы создания комнат и заданий будут скрыты. Комнаты и результаты сохранятся.',
+          okText: want ? 'Да, я учитель' : 'Выключить',
+          cancelText: 'Отмена'
+        }).then(ok => {
+          if (!ok) return;
+          app.setSetting('teacherMode', want);
+          app.toast(want ? 'Режим учителя включён' : 'Режим учителя выключен');
+          paint();
+        });
+      });
+
+      root.querySelector('#set-export').addEventListener('click', () => {
+        const data = {
+          schemaVersion: storage.SCHEMA,
+          sets: state.sets,
+          progress: state.progress,
+          stats: state.stats,
+          settings: state.settings
+        };
+        if (typeof extras !== 'undefined' && extras.exportData) {
+          const ex = extras.exportData();
+          if (ex) data.extras = ex;
+        }
+        const name = storage.exportJson(data, 'lingocards-' + storage.todayStr() + '.json');
+        app.toast('Файл ' + name + ' сохранён');
+      });
+      root.querySelector('#set-import').addEventListener('click', () => app.openImportModal());
+      root.querySelector('#set-json-import').addEventListener('click', () => app.openJsonTextModal());
+      root.querySelector('#set-reset').addEventListener('click', () => {
+        app.confirm({
+          title: 'Сбросить весь прогресс?',
+          text: 'Все ваши наборы, прогресс, статистика и настройки на этом устройстве будут удалены. Встроенные наборы останутся. Сделайте экспорт перед сбросом.',
+          okText: 'Сбросить', cancelText: 'Отмена', danger: true
         }).then(ok => {
           if (!ok) return;
           storage.clearAll();
+          if (typeof extras !== 'undefined') { extras.resetAll(); extras.load(); }
+          if (typeof cloud !== 'undefined' && cloud.forgetLocal) cloud.forgetLocal();
           state.sets = [];
           state.progress = {};
           state.stats = { totalSessions: 0, lastTrainingAt: 0, sessions: [] };
@@ -230,13 +135,24 @@ const screenSettings = {
           state.current = null;
           state.session = null;
           app.applySettings();
-          storage.saveSettings(state.settings);
-          app.toast('Все данные удалены');
-          render();
+          app.toast('Прогресс сброшен');
+          paint();
+        });
+      });
+      root.querySelector('#set-help').addEventListener('click', () => {
+        app.openModal({
+          title: 'Как пользоваться',
+          html: '<div class="stack small">' +
+            '<p><b>Наборы.</b> На главной — встроенные и ваши наборы. Открыть набор → выбрать режим: флеш-карточки, выбор перевода, диктант, на слух, пары, на время.</p>' +
+            '<p><b>Обучение.</b> Идём по шагам: новые слова → короткие тренировки → контроль.</p>' +
+            '<p><b>Тесты.</b> Собирайте тесты из наборов и решайте их. В разделе «Класс» учитель даёт задания, ученик проходит их и видит свои ошибки.</p>' +
+            '<p><b>Интервальное повторение.</b> Правильный ответ повышает коробку слова, ошибка — понижает. В наборе есть режим «Повторение» и «Ошибки».</p>' +
+            '<p><b>Офлайн.</b> После первого открытия сайт работает без интернета; прогресс хранится на устройстве.</p>' +
+            '</div>'
         });
       });
     }
 
-    render();
+    paint();
   }
 };

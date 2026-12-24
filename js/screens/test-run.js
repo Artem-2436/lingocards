@@ -1,4 +1,4 @@
-// Прохождение теста: вопросы всех типов, таймер для «Диктанта на время», разбор ошибок.
+// Прохождение теста: вопросы всех 10 типов, таймер для «Диктанта на время», разбор ошибок.
 const screenTestRun = {
   render(root, route) {
     const test = extras.getTest(route.params.id);
@@ -6,6 +6,7 @@ const screenTestRun = {
       root.innerHTML = '<div class="empty"><div class="empty-emoji">🔍</div><div class="empty-title">Тест не найден</div><a class="btn btn-primary" href="#/tests">К тестам</a></div>';
       return;
     }
+    const assignmentId = (route && route.query && route.query.a) || '';
     const pool = app.allWordsPool();
     const questions = [];
     test.blocks.forEach((b, bi) => {
@@ -179,6 +180,7 @@ const screenTestRun = {
       extras.addAttempt(attempt);
       extras.addDaily('tests', 1);
       extras.checkAchievements();
+      if (assignmentId && typeof classApi !== 'undefined' && classApi.submitTest) classApi.submitTest(assignmentId, attempt);
       router.navigate('/test-result/' + encodeURIComponent(attempt.id));
     }
 
@@ -190,7 +192,7 @@ const screenTestRun = {
       vs.isLast = idx >= questions.length - 1;
       const top = testRunView.topHtml({
         title: test.title,
-        label: testTypes.icon(q.type) + ' ' + testTypes.title(q.type),
+        label: (assignmentId ? 'Задание класса · ' : '') + testTypes.icon(q.type) + ' ' + testTypes.title(q.type),
         cur: Math.min(idx + 1, questions.length), total: questions.length,
         pct: Math.round(idx / questions.length * 100), clock: clockText()
       });

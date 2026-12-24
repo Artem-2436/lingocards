@@ -46,19 +46,19 @@ const testRunView = (() => {
           '<div class="choice-opts">' + q.options.map((o, i) => '<button type="button" class="opt-btn" data-opt="' + i + '"' + dis + '><span class="opt-num" aria-hidden="true">' + (i + 1) + '</span><span class="wrap-anywhere">' + app.esc(o) + '</span></button>').join('') + '</div>';
       }
       if (q.type === 'listenwrite') {
-        return '<div class="dict-prompt"><span class="dict-label">Прослушайте и напишите слово или фразу по-английски</span>' + speakBtn(q.word.term) + '</div>' +
+        return '<div class="dict-prompt"><span class="dict-label">Прослушайте и напишите слово или фразу</span>' + speakBtn(q.word.term) + '</div>' +
           '<div class="row" style="justify-content:center;margin-bottom:6px"><button type="button" class="btn btn-secondary btn-sm" data-speak="' + app.esc(q.word.term) + '">🔊 Повторить</button></div>' +
           '<form class="dict-form" id="tr-form" autocomplete="off" novalidate>' +
-            '<label class="sr-only" for="tr-input">Ответ по-английски</label>' +
+            '<label class="sr-only" for="tr-input">Ответ на изучаемом языке</label>' +
             '<input class="input dict-input" id="tr-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Напишите, что слышите"' + dis + '>' +
             '<button type="submit" class="btn btn-primary btn-big btn-block"' + dis + '>Проверить</button>' +
           '</form>';
       }
       if (q.type === 'typing' || q.type === 'timed') {
-        return '<div class="dict-prompt"><span class="dict-label">Напишите по-английски</span><span class="dict-translation wrap-anywhere">' + app.esc(q.word.translation) + '</span></div>' +
+        return '<div class="dict-prompt"><span class="dict-label">Напишите слово на изучаемом языке</span><span class="dict-translation wrap-anywhere">' + app.esc(q.word.translation) + '</span></div>' +
           '<form class="dict-form" id="tr-form" autocomplete="off" novalidate>' +
-            '<label class="sr-only" for="tr-input">Ответ по-английски</label>' +
-            '<input class="input dict-input" id="tr-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Слово по-английски"' + dis + '>' +
+            '<label class="sr-only" for="tr-input">Ответ на изучаемом языке</label>' +
+            '<input class="input dict-input" id="tr-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Слово на изучаемом языке"' + dis + '>' +
             '<button type="submit" class="btn btn-primary btn-big btn-block"' + dis + '>Проверить</button>' +
           '</form>';
       }
@@ -68,7 +68,7 @@ const testRunView = (() => {
           '<p class="hint">Подсказка: <b>' + app.esc(q.word.translation) + '</b></p>' +
           '<form class="dict-form" id="tr-form" autocomplete="off" novalidate>' +
             '<label class="sr-only" for="tr-input">Пропущенное слово</label>' +
-            '<input class="input dict-input" id="tr-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Слово по-английски"' + dis + '>' +
+            '<input class="input dict-input" id="tr-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Слово на изучаемом языке"' + dis + '>' +
             '<button type="submit" class="btn btn-primary btn-big btn-block"' + dis + '>Проверить</button>' +
           '</form>';
       }
@@ -102,7 +102,7 @@ const testRunView = (() => {
           const flash = vs.wrongFlash === i ? ' is-wrong-flash' : '';
           return '<button type="button" class="pair-tile' + (done ? ' is-matched' : '') + flash + '" data-mright="' + i + '"' + (done || vs.answered ? ' disabled' : '') + '>' + app.esc(r.translation) + '</button>';
         }).join('');
-        return '<p class="hint">Нажмите английское слово, затем его перевод. Совпавшие пары: ' + st.matched.size + ' из ' + st.pairs.length + '</p>' +
+        return '<p class="hint">Нажмите слово, затем его перевод. Совпавшие пары: ' + st.matched.size + ' из ' + st.pairs.length + '</p>' +
           '<div class="pairs-grid">' +
             '<div class="stack" style="gap:8px">' + left + '</div>' +
             '<div class="stack" style="gap:8px">' + right + '</div>' +

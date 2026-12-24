@@ -32,12 +32,16 @@ const screenTestEdit = {
       return app.resolveSetWords(set, groupId || undefined).map(w => extras.cleanTestWord(w)).filter(Boolean);
     }
     function defaultSource() {
-      const bid = state.builtinSets[0] ? state.builtinSets[0].id + '::' : '';
+      const cur = app.langSet();
+      const bid = cur ? cur.id + '::' : '';
       return bid || (state.sets[0] ? state.sets[0].id + '::' : '');
     }
     function sourceOptionsHtml(selected) {
       let html = '<option value="">— выберите набор —</option>';
-      app.allSets().forEach(s => {
+      const list = app.langSets().concat(state.sets);
+      const selSet = selected ? app.getSet(parseSrc(selected).setId) : null;
+      if (selSet && list.indexOf(selSet) === -1) list.unshift(selSet);
+      list.forEach(s => {
         const allVal = s.id + '::';
         html += '<option value="' + app.esc(allVal) + '"' + (selected === allVal ? ' selected' : '') + '>' + app.esc(s.title) + ' — все слова (' + s.words.length + ')</option>';
         (s.groups || []).forEach(g => {

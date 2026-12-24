@@ -1,7 +1,7 @@
 // LingoCards: простой service worker для офлайн-работы статики.
 // Хеш-роутинг не трогает: все маршруты живут в #/... и приходят тем же index.html.
 // Версия кеша: при любом изменении статики поднимайте номер (v9, v10, ...).
-const CACHE = 'lingocards-v9';
+const CACHE = 'lingocards-v10';
 const CORE = [
   './',
   './index.html',
@@ -16,7 +16,16 @@ const CORE = [
   './assets/css/anim.css',
   './assets/css/social.css',
   './assets/css/kids.css',
+  './data/languages.js',
   './data/builtin-words.js',
+  './data/lang-ko-a.js',
+  './data/lang-ko-b.js',
+  './data/lang-es.js',
+  './data/lang-fr.js',
+  './data/lang-de.js',
+  './data/lang-zh.js',
+  './data/lang-ja.js',
+  './data/lang-sets.js',
   './js/i18n.js',
   './js/storage.js',
   './js/model.js',

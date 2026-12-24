@@ -11,7 +11,9 @@ const state = {
     theme: 'system',
     sessionSize: 20,
     shuffle: true,
-    autoNext: true
+    autoNext: true,
+    teacherMode: false,
+    learnLang: 'en'
   },
   current: null,        // незавершённая сессия (для блока «Продолжить»)
   session: null,        // активная сессия в памяти

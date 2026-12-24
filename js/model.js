@@ -12,7 +12,7 @@ const model = (() => {
     if (!word) return 'Пустое слово';
     const term = typeof word.term === 'string' ? word.term.trim() : '';
     const translation = typeof word.translation === 'string' ? word.translation.trim() : '';
-    if (!term) return 'Укажите английское слово';
+    if (!term) return 'Укажите слово';
     if (!translation) return 'Укажите перевод';
     if (term.length > 80) return 'Слово слишком длинное (до 80 символов)';
     if (translation.length > 120) return 'Перевод слишком длинный (до 120 символов)';
@@ -83,13 +83,14 @@ const model = (() => {
           translation: w.translation,
           transcription: w.transcription || '',
           example: w.example || '',
+          emoji: w.emoji || '',
           createdAt: 0,
           groupId: g.id
         };
         flat.push(word);
         return word;
       });
-      return { id: g.id, title: g.title, words: gw };
+      return { id: g.id, title: g.title, icon: g.icon || '', intro: g.intro || '', words: gw };
     });
     return {
       id: b.id, title: b.title, description: b.description || '',

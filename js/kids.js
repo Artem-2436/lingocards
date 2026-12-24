@@ -58,7 +58,21 @@ const kids = (() => {
     return r;
   }
   function heroOf(id) { return D.heroes.find(h => h.id === id) || null; }
-  function themeOf(id) { return D.themes.find(t => t.id === id) || D.themes[0]; }
+  function themes() {
+    return (typeof kidsThemesFor === 'function') ? kidsThemesFor(app.langInfo().id) : D.themes;
+  }
+  function pickTheme() {
+    const list = themes();
+    return list.some(t => t.id === K.theme) ? K.theme : list[0].id;
+  }
+  function themeOf(id) { const list = themes(); return list.find(t => t.id === id) || list[0]; }
+  function lettersOf(term) {
+    try {
+      return Array.from(String(term || '')).filter(ch => /[\p{L}\p{N}]/u.test(ch));
+    } catch (e) {
+      return String(term || '').replace(/[^A-Za-z0-9]/g, '').split('');
+    }
+  }
   function levelInfo(stars) {
     let level = 1;
     for (let i = 0; i < LEVELS.length; i++) if (stars >= LEVELS[i]) level = i + 1;
@@ -91,8 +105,9 @@ const kids = (() => {
     return map;
   }
   function wordByTerm(term) {
-    for (let i = 0; i < D.themes.length; i++) {
-      const f = D.themes[i].words.find(w => w.term === term);
+    const list = themes();
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i].words.find(w => w.term === term);
       if (f) return f;
     }
     return null;
@@ -136,7 +151,8 @@ const kids = (() => {
   function activate(opts) {
     K = load();
     active = true;
-    playTheme = K.theme || D.themes[0].id;
+    playTheme = pickTheme();
+    if (speech.setLang) speech.setLang(app.langInfo().id);
     document.body.classList.add('kids-active');
     speech.setEnabled(K.sound !== false);
     speech.setRate(0.8);
@@ -238,7 +254,7 @@ const kids = (() => {
       shuffle(pool).forEach(w => { if (opts.length < 3 && w.term !== q.term) opts.push(w); });
       game.options = shuffle(opts);
     } else if (game.type === 'build' && q) {
-      game.letters = q.term.toUpperCase().replace(/[^A-Z]/g, '').split('');
+      game.letters = lettersOf(q.term);
       game.tileOrder = shuffle(game.letters.map((ch, i) => i));
     }
   }
@@ -587,7 +603,7 @@ const kids = (() => {
       const letters = game.letters || [];
       if (game.pickedLetters.length === letters.length) {
         const word = game.pickedLetters.map(x => letters[x]).join('').toLowerCase();
-        if (word === game.q.term.toLowerCase()) { resolveSuccess(); return; }
+        if (word === lettersOf(game.q.term).join('').toLowerCase()) { resolveSuccess(); return; }
         game.firstTry = false;
         game.mistakes += 1;
         game.hint = (game.hint || 0) + 1;
@@ -620,7 +636,8 @@ const kids = (() => {
     heroChange = false;
     wordsTheme = '';
     game = null;
-    playTheme = K.theme || D.themes[0].id;
+    playTheme = pickTheme();
+    if (speech.setLang) speech.setLang(app.langInfo().id);
     lastScrollKey = '';
     handlers = { click: onClick, submit: onSubmit };
     root.addEventListener('click', handlers.click);
@@ -648,7 +665,7 @@ const kids = (() => {
     get heroChange() { return heroChange; },
     get playTheme() { return playTheme; },
     get wordsTheme() { return wordsTheme; },
-    esc, dateKey, heroOf, themeOf, levelInfo, streakOf, wordStats, wordByTerm, todayRec, canHear
+    esc, dateKey, heroOf, themeOf, themes, levelInfo, streakOf, wordStats, wordByTerm, todayRec, canHear
   });
 
   return {
